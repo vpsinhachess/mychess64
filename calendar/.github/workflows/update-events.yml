@@ -1,0 +1,42 @@
+name: Update tournament data
+
+# Keep this file at the REPOSITORY ROOT: .github/workflows/update-events.yml
+on:
+  schedule:
+    - cron: "17 0 * * *"     # daily 00:17 UTC (05:47 IST)
+  workflow_dispatch:          # manual "Run workflow" button
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-events
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Find the calendar folder
+        run: |
+          f=$(git ls-files '*scripts/update-events.mjs' | head -n 1)
+          if [ -z "$f" ]; then echo "::error::scripts/update-events.mjs not found in this repository"; exit 1; fi
+          echo "DIR=$(dirname "$(dirname "$f")")" >> "$GITHUB_ENV"
+      - name: Install
+        run: npm install --prefix "$DIR/scripts" --no-audit --no-fund
+      - name: Fetch AICF + FIDE events
+        run: cd "$DIR" && node scripts/update-events.mjs
+      - name: Save changes (also after a failure, so the error status is recorded)
+        if: always() && env.DIR != ''
+        run: |
+          git config user.name "mychess64-bot"
+          git config user.email "mychess64-bot@users.noreply.github.com"
+          git add "$DIR/data/events.json"
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: refresh tournaments $(date -u +%F)"
+          git pull --rebase --autostash && git push

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MyChess64 Tournament Resources — upcoming chess tournaments in India based on AICF All Events.">
+<title>Chess Tournaments in India: AICF &amp; FIDE Calendar | MyChess64</title>
+<link rel="icon" href="assets/icon-48.png" type="image/png"><link rel="apple-touch-icon" href="assets/icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#06203a">
+<meta property="og:title" content="Chess Tournaments in India — MyChess64"><meta property="og:image" content="https://www.mychess64.com/calendar/assets/icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<header><div class="container nav">
+<a class="brand" href="https://www.mychess64.com/"><img src="assets/logo-header.png" alt="MyChess64 — Learn. Play. Improve."></a>
+<nav class="navlinks"><a href="#events">Tournaments</a><a href="#about">Information</a><a href="https://aicf.in/all-events/" target="_blank" rel="noopener">AICF All Events ↗</a></nav><div id="authBar"></div>
+</div></header>
+
+<main>
+<section class="hero"><div class="hero-watermark">♜</div><div class="container">
+<div class="eyebrow">🇮🇳 AICF &amp; FIDE Event Calendar • Player Resource</div>
+<h1>Find Your Next <span>Tournament.</span></h1>
+<p>Discover upcoming chess tournaments across India. Search, filter and explore AICF-listed events in a simple player-friendly format.</p>
+<div class="stats">
+<div class="stat"><b id="count">0</b><span>Upcoming Events</span></div>
+<div class="stat"><b id="states">0</b><span>States / Regions</span></div>
+<div class="stat"><b id="national">0</b><span>National Events</span></div>
+<div class="stat"><b id="months">0</b><span>Calendar Months</span></div>
+</div>
+</div></section>
+
+<section class="toolbar"><div class="container"><div class="filters">
+<input id="search" type="search" placeholder="🔎  Search tournament, district, state, event code...">
+<select id="state"><option value="">All States</option></select>
+<select id="place"><option value="">All Districts</option></select><select id="format"><option value="">All Formats</option></select>
+<select id="month"><option value="">All Months</option></select>
+<button id="reset">Reset</button>
+</div></div></section>
+
+<section id="events" class="container">
+<div class="section-head"><div><h2>Upcoming Tournaments</h2><p id="result">Loading events… <span id="liveStatus" class="live-dot"></span></p><p class="pdf-note">⬇ Brochure PDF opens the official file in a new tab.</p></div>
+<a class="btn secondary" href="https://aicf.in/all-events/" target="_blank" rel="noopener">View AICF All Events ↗</a></div>
+<div id="quick" class="quick" role="group" aria-label="Quick filters"></div><div id="eventArea"></div><div id="moreBox" style="text-align:center;margin:26px 0"></div>
+</section>
+
+<section id="about" class="container"><div class="note">
+<b>Official-source note:</b> Tournament information is organized from the AICF <b>All Events</b> listing. Dates, venues, eligibility, entry fees, registration deadlines and brochures can change. Always check the latest official AICF event/brochure before registering or travelling.
+<br><br><b>Reference:</b> All India Chess Federation — <span class="gold">All Events</span> · Data refreshed daily from AICF &amp; FIDE · Last updated <span id="checked">—</span>
+</div></section>
+</main>
+
+<footer><div class="container foot"><a href="https://www.mychess64.com/"><img src="assets/logo-footer.png" alt="MyChess64" width="190"></a>
+<div><a href="#" class="gold" onclick="openAuth('admin');return false">Admin Login</a> · <a class="gold" href="https://aicf.in/all-events/" target="_blank" rel="noopener">AICF All Events ↗</a></div>
+<div>© 2026 MyChess64 · Designed &amp; Developed by VED PRAKASH SINHA, Made in BHARAT</div></div></footer>
+<button id="top" aria-label="Back to top">↑</button>
+
+<div class="mod" id="authM"><div class="box" id="authBox"></div></div>
+<div class="mod" id="intM"><div class="box" id="intBox"></div></div>
+<div class="mod" id="dashM"><div class="box wide" id="dashBox"></div></div>
+<div id="toast"></div>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+<script src="js/public.js"></script>
+</body>
+</html>
