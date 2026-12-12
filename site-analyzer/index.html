@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MyChess64 Site Analyzer</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <h1>MyChess64 Site Analyzer</h1>
+    <p class="lead">Crawls this website from your own server, checks every page, and compares your features with other chess sites.</p>
+    <form id="ctl" class="ctl" autocomplete="off">
+      <label>Website<input id="base" type="url" required placeholder="https://www.mychess64.com"></label>
+      <label>Max pages<input id="max" type="number" min="1" max="3000" value="300"></label>
+      <label>Parallel requests<input id="conc" type="number" min="1" max="10" value="4"></label>
+      <label>Delay (ms)<input id="delay" type="number" min="0" max="5000" value="0"></label>
+      <label class="chk"><input id="assets" type="checkbox" checked> Check images, scripts and files</label>
+      <button id="go" class="btn pri" type="submit">Start analysis</button>
+      <button id="stop" class="btn" type="button" disabled>Stop</button>
+    </form>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <p id="status" class="status" role="status" aria-live="polite">Ready. Press Start analysis.</p>
+  </div>
+</header>
+<main>
+  <div id="banner"></div>
+  <nav id="tabs" class="chips" role="tablist" aria-label="Report sections"></nav>
+  <section class="tab" id="tab-overview"></section>
+  <section class="tab" id="tab-issues" hidden></section>
+  <section class="tab" id="tab-pages" hidden></section>
+  <section class="tab" id="tab-links" hidden></section>
+  <section class="tab" id="tab-structure" hidden></section>
+  <section class="tab" id="tab-technical" hidden></section>
+  <section class="tab" id="tab-compare" hidden></section>
+  <section class="tab" id="tab-export" hidden></section>
+  <div id="pdetail" class="drawer" hidden></div>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/crawler.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
