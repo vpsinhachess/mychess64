@@ -15,37 +15,38 @@
 <meta name="description" content="Chess tournament pairing: Swiss, round robin, knockout, team and league">
 <link rel="canonical" href="https://www.mychess64.com/pairing/">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="stylesheet" href="css/theme.css?v=4.1">
-<link rel="stylesheet" href="css/base.css?v=4.1">
-<link rel="stylesheet" href="css/layout.css?v=4.1">
-<link rel="stylesheet" href="css/components.css?v=4.1">
-<link rel="stylesheet" href="css/tables.css?v=4.1">
-<script src="config/config.js?v=4.1"></script>
-<script src="config/version.js?v=4.1"></script>
-<script src="js/core/guard.js?v=4.1"></script>
+<link rel="stylesheet" href="css/theme.css?v=5.0">
+<link rel="stylesheet" href="css/base.css?v=5.0">
+<link rel="stylesheet" href="css/layout.css?v=5.0">
+<link rel="stylesheet" href="css/components.css?v=5.0">
+<link rel="stylesheet" href="css/tables.css?v=5.0">
+<script src="config/config.js?v=5.0"></script>
+<script src="config/version.js?v=5.0"></script>
+<script src="js/core/guard.js?v=5.0"></script>
+<script defer src="vendor/supabase.js?v=5.0"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script defer src="js/core/state.js?v=4.1"></script>
-<script defer src="js/core/utils.js?v=4.1"></script>
-<script defer src="js/engine/options.js?v=4.1"></script>
-<script defer src="js/engine/roundrobin.js?v=4.1"></script>
-<script defer src="js/engine/knockout.js?v=4.1"></script>
-<script defer src="js/engine/standings.js?v=4.1"></script>
-<script defer src="js/engine/swiss.js?v=4.1"></script>
-<script defer src="js/services/storage.js?v=4.1"></script>
-<script defer src="js/services/persist.js?v=4.1"></script>
-<script defer src="js/services/auth.js?v=4.1"></script>
-<script defer src="js/services/publish.js?v=4.1"></script>
-<script defer src="js/services/export.js?v=4.1"></script>
-<script defer src="js/services/import.js?v=4.1"></script>
-<script defer src="js/services/version.js?v=4.1"></script>
-<script defer src="js/services/branding.js?v=4.1"></script>
-<script defer src="js/ui/render.js?v=4.1"></script>
-<script defer src="js/ui/players.js?v=4.1"></script>
-<script defer src="js/ui/details.js?v=4.1"></script>
-<script defer src="js/ui/viewer.js?v=4.1"></script>
-<script defer src="js/ui/gate.js?v=4.1"></script>
-<script defer src="js/app/tournament.js?v=4.1"></script>
-<script defer src="js/app/boot.js?v=4.1"></script>
+<script defer src="js/core/state.js?v=5.0"></script>
+<script defer src="js/core/utils.js?v=5.0"></script>
+<script defer src="js/engine/options.js?v=5.0"></script>
+<script defer src="js/engine/roundrobin.js?v=5.0"></script>
+<script defer src="js/engine/knockout.js?v=5.0"></script>
+<script defer src="js/engine/standings.js?v=5.0"></script>
+<script defer src="js/engine/swiss.js?v=5.0"></script>
+<script defer src="js/services/storage.js?v=5.0"></script>
+<script defer src="js/services/persist.js?v=5.0"></script>
+<script defer src="js/services/auth.js?v=5.0"></script>
+<script defer src="js/services/publish.js?v=5.0"></script>
+<script defer src="js/services/export.js?v=5.0"></script>
+<script defer src="js/services/import.js?v=5.0"></script>
+<script defer src="js/services/version.js?v=5.0"></script>
+<script defer src="js/services/branding.js?v=5.0"></script>
+<script defer src="js/ui/render.js?v=5.0"></script>
+<script defer src="js/ui/players.js?v=5.0"></script>
+<script defer src="js/ui/details.js?v=5.0"></script>
+<script defer src="js/ui/viewer.js?v=5.0"></script>
+<script defer src="js/ui/gate.js?v=5.0"></script>
+<script defer src="js/app/tournament.js?v=5.0"></script>
+<script defer src="js/app/boot.js?v=5.0"></script>
 </head><body>
 <noscript><p style="padding:16px">Please enable JavaScript to use the Tournament Manager.</p></noscript>
 <header><span class="brand"><span class="logo"><img src="assets/img/logo-header.png" alt="MyChess64" width="170" height="54"></span><span class="bt">Tournament Manager</span></span><span class="row"><button class="org" onclick="$('imp').hidden=!$('imp').hidden">⬆ Import</button><button class="org" id="nO" onclick="ORG&&vback()">Organiser</button><button class="org" id="nP" onclick="prevw()">View Live Pairing &amp; Result</button><button onclick="theme()">◐</button></span></header><div id="upd" class="upd" hidden>A new version is available. <button class="p" onclick="updNow()">Update now</button></div>
@@ -55,12 +56,19 @@
 
 <div id="gate" class="card"><h2 style="margin-top:0">Welcome</h2>
  <div class="row" style="gap:12px;align-items:stretch">
-  <div class="card" style="flex:1;min-width:230px"><b>Organiser zone</b><p class="mu">Password protected. Every tournament gets its own unique ID.</p>
-   <button class="p" onclick="$('gate').hidden=true;$('setup').hidden=false">＋ Create tournament</button>
-   <label>Organiser login</label><input id="li" placeholder="Tournament ID"><input id="lw" type="password" placeholder="Password" style="margin-top:6px"><br><button onclick="login()" style="margin-top:6px">Login</button><div class="msg" id="le"></div></div>
-  <div class="card" style="flex:1;min-width:230px"><b>View Live Pairing &amp; Result</b><p class="mu">No password needed. Enter the Tournament ID, or open the link shared by the organiser.</p>
-   <label>Tournament ID</label><input id="pi" placeholder="CT-XXXXXX"><br><button class="p" onclick="enterP()" style="margin-top:6px">View Live Pairing &amp; Result</button><div class="msg" id="pe"></div></div></div>
- <p class="mu" id="gm"></p><div class="mu" id="rec"></div></div>
+  <div class="card" style="flex:1;min-width:250px"><b>Organiser / Arbiter zone</b>
+   <div id="ao"><p class="mu">Sign in to create and manage tournaments. Every pairing you create is published automatically and kept permanently.</p>
+    <input id="ae" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box"><input id="aw" type="password" placeholder="Password (min 8 characters)" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin-top:6px">
+    <label>New account is for an</label><select id="ar"><option value="organiser">Organiser</option><option value="arbiter">Arbiter</option></select>
+    <div class="row" style="margin-top:8px"><button class="p" onclick="signIn()">Sign in</button><button onclick="signUp()">Create account</button><button onclick="forgot()">Forgot password</button></div>
+    <div class="msg" id="le"></div></div>
+   <div id="ai" hidden><p>Signed in: <b id="au"></b></p><div class="row"><button class="p" onclick="$('gate').hidden=true;$('setup').hidden=false">＋ Create tournament</button><button onclick="signOut()">Sign out</button></div><div id="my" style="margin-top:8px"></div></div>
+   <div id="rp" hidden><b>Set a new password</b><input id="rpw" type="password" placeholder="New password (min 8)" autocomplete="new-password" style="width:100%;box-sizing:border-box;margin-top:6px"><button class="p" onclick="setPw()" style="margin-top:6px">Save password</button><div class="msg" id="rpe"></div></div>
+  </div>
+  <div class="card" style="flex:2;min-width:260px"><b>View Live Pairing &amp; Result</b><p class="mu">No login needed. All published tournaments stay here permanently.</p>
+   <div class="row"><input id="pi" placeholder="Tournament ID (CT-XXXXXX)"><button class="p" onclick="enterP()">Open</button></div><div class="msg" id="pe"></div>
+   <label>Search the archive (name, venue or ID)</label><input id="aq" placeholder="Search tournaments" oninput="archive()" style="width:100%;box-sizing:border-box"><div class="sc" id="arc" style="margin-top:8px"></div></div></div>
+ <p class="mu" id="gm"></p></div>
 <div id="setup" class="card" hidden>
  <div class="row">
   <div style="flex:1;min-width:180px"><label>Tournament name</label><input id="tn" placeholder="e.g. Patna Open 2026" style="width:100%;box-sizing:border-box"></div><div><label>Format</label><select id="fmt" onchange="fmtUI()">
@@ -74,7 +82,7 @@
  </div>
  <div class="row" style="margin-top:6px"><div style="flex:1;min-width:150px"><label>Tournament from (date)</label><input id="sd1" type="date" style="width:100%;box-sizing:border-box"></div><div style="flex:1;min-width:150px"><label>to (date)</label><input id="sd2" type="date" style="width:100%;box-sizing:border-box"></div><div style="flex:2;min-width:200px"><label>Venue</label><input id="svn" style="width:100%;box-sizing:border-box"></div></div>
  <div class="row"><div style="flex:1;min-width:180px"><label>Organiser</label><input id="so" style="width:100%;box-sizing:border-box"></div><div style="flex:1;min-width:180px"><label>Arbiter</label><input id="sa" style="width:100%;box-sizing:border-box"></div></div>
- <label>Organiser password (needed to log in again)</label><input id="pw" type="password" placeholder="minimum 4 characters" style="width:100%;box-sizing:border-box">
+ 
  <label>Players / teams — one per line: <b>Name, rating</b></label>
  <textarea id="pl">Aarav, 2150
 Bhavna, 2080
@@ -85,7 +93,7 @@ Farhan, 1850
 Gauri, 1790
 Harsh, 1700</textarea>
  <div class="row" style="margin-top:10px"><button class="p" onclick="start()">Start tournament</button><button onclick="home()">Back</button></div>
- <label>…or continue from an exported .json file (uses the password above)</label><input type="file" accept=".json,application/json" onchange="newFromFile(this)">
+ <label>…or continue from an exported .json file</label><input type="file" accept=".json,application/json" onchange="newFromFile(this)">
  <div class="msg" id="e1"></div>
 </div>
 
@@ -112,8 +120,8 @@ Harsh, 1700</textarea>
    <button onclick="xFull()">💾 Full backup</button><button onclick="xJSON()">💾 Up to selected round</button>
    <button id="ud" class="d" onclick="undo()">↩ Undo last round</button></div></div>
  <div class="card"><b>📡 Live page</b> <span class="mu" id="pst"></span>
-  <div class="bar" style="margin-top:8px"><button class="p" onclick="pubP()">📢 Publish Pairing</button><button class="p" onclick="pubR()">🏁 Publish Results</button><button class="d" onclick="unpub()">🚫 Unpublish</button></div>
-  <div class="mu" style="margin-top:6px">Works on the round chosen in <b>Export &amp; backup</b>. Publishing a round's pairing also publishes the <b>standing of the previous round</b> and its results. Share the link with <b>Copy Tournament</b> or <b>WhatsApp</b> (top of page).</div></div>
+  <div class="bar" style="margin-top:8px"><button class="p" onclick="pubP()">📢 Publish Pairing</button><button class="p" onclick="pubR()">🏁 Publish Results</button></div>
+  <div class="mu" style="margin-top:6px">Every new round is published automatically. Use these buttons to re-publish after a correction (all versions are kept for ever). They work on the round chosen in <b>Export &amp; backup</b>. Publishing a round's pairing also publishes the <b>standing of the previous round</b> and its results. Share the link with <b>Copy Tournament</b> or <b>WhatsApp</b> (top of page).</div></div>
  <div class="tabs" id="tabs"></div>
  <div class="card sc" id="pairs"></div>
  <div class="row"><button class="p" id="nx" onclick="next()">Generate next round</button><span class="msg" id="e2"></span><span class="ok" id="ch"></span></div>
@@ -143,5 +151,5 @@ Harsh, 1700</textarea>
  <div class="fm">Chess Tournament Manager · Swiss · Round Robin · Knockout · Team · League</div>
  <div class="fm">© 2026 MyChess64 · Learn. Play. Improve. Anytime, Anywhere.</div>
  <div class="fm">Pairings follow FIDE Dutch-system principles. The Chief Arbiter's decision is final.</div>
- <div class="fm"><a href="https://www.mychess64.com/" target="_blank" rel="noopener">Visit MyChess64</a> · Version <span id="appv">4.1</span></div></footer>
+ <div class="fm"><a href="https://www.mychess64.com/" target="_blank" rel="noopener">Visit MyChess64</a> · Version <span id="appv">5.0</span></div></footer>
 </body></html>

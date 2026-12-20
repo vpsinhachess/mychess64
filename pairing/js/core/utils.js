@@ -1,7 +1,7 @@
 /* js/core/utils.js - Small helpers: text cleaning, dates, toast, theme switch, file download. */
 const nm=i=>S.ps[i].name;
-const cl=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'').trim().slice(0,60);
-const cl2=s=>String(s==null?'':s).replace(/[<>&"'`]/g,'').trim().slice(0,120);
+const cl=s=>String(s==null?'':s).replace(/[<>&`]/g,'').trim().slice(0,60);
+const cl2=s=>String(s==null?'':s).replace(/[<>&`]/g,'').trim().slice(0,120);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:''};
 const iso=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s:'';

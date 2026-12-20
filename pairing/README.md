@@ -1,77 +1,36 @@
-# Chess Tournament Manager (GitHub Pages version)
+# MyChess64 Tournament Pairing (v5.0) - login + Supabase + permanent public archive
 
-## Files to upload to GitHub (same folder, e.g. `mychess64/pairing/`)
-| File | Purpose |
-|---|---|
-| `index.html` | The whole app (organiser zone + participant page) |
-| `config.js` | Your Firebase database URL (you edit this one line) |
-| `firebase-rules.json` | Security rules (paste into Firebase, not uploaded to GitHub) |
+## What it does
+* **Organisers and arbiters sign in** (email + password, Supabase Auth). Each tournament belongs to its creator; nobody else can read or change the private working copy.
+* **Every pairing is published automatically** the moment it is created, with the previous round's results and standing. Public link: `https://www.mychess64.com/pairing/?t=CT-XXXXXX` (shown in the organiser screen, with Copy and WhatsApp buttons).
+* **Public archive**: the home page lists and searches every published tournament (name, venue, ID). **No login is needed to view**, from any device, at any time.
+* **Stored for ever**: published tournaments cannot be deleted (enforced in the database). Corrections are allowed and re-publish; every published version is also kept in `published_history`.
+* Swiss, Round Robin, League, Knockout and Team events, tie-breaks, late entries, withdrawals, PDF/CSV export and JSON backups work as before.
 
-## One-time Firebase setup (free, 5 minutes)
-1. Go to https://console.firebase.google.com and sign in with a Google account.
-2. **Add project** (any name, e.g. `mychess64`; Google Analytics can be off).
-3. Left menu: **Build > Realtime Database > Create database**. Choose a location near you
-   (e.g. Singapore) and **Start in locked mode**.
-4. Open the **Rules** tab, delete everything, paste the contents of `firebase-rules.json`, press **Publish**.
-5. On the **Data** tab copy the database URL shown at the top, for example
-   `https://mychess64-default-rtdb.asia-southeast1.firebasedatabase.app`
-6. Open `config.js` and replace the URL between the quotes. Save.
-7. Upload `index.html` and `config.js` to your GitHub repository folder (Add file > Upload files > Commit).
-   GitHub Pages updates in about a minute. Open `https://<user>.github.io/<repo>/pairing/`.
+## One-time setup (free, about 10 minutes)
+1. Create a project at https://supabase.com (any name, region near India e.g. Mumbai/Singapore).
+2. **SQL Editor > New query**: paste all of `supabase/schema.sql` and press **Run** (safe to run again).
+3. **Project Settings > API**: copy the **Project URL** and the **anon public** key into `config/config.js` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`). The anon key is meant to be public; the database rules protect the data. Never put the `service_role` key in this app.
+4. **Authentication > URL Configuration**: set *Site URL* to `https://www.mychess64.com/pairing/` and add the same address under *Redirect URLs* (needed for confirmation and password-reset emails).
+5. **Authentication > Providers > Email**: keep *Confirm email* ON (recommended). For many users, set up your own SMTP (Authentication > SMTP) because the built-in mail sender is rate-limited.
+6. Upload the whole `pairing` folder (keep the folder structure, including `vendor/`) to GitHub as `/pairing/`.
 
-## Branding
-The MyChess64 header logo, footer logo, favicon and the footer text ("Designed and Developed by: Ved Prakash Sinha")
-are built into `index.html`, so there are no extra image files to upload. The PDFs also carry the logo and footer line.
+## Using it
+1. Open `/pairing/`, **Create account** (choose Organiser or Arbiter), confirm the email, **Sign in**.
+2. **Create tournament**: pairing for round 1 is published at once; share the public link.
+3. Enter results, press **Generate next round**: the new pairing and the finished round's results/standing go public automatically.
+4. Use **Publish Pairing / Publish Results** only to re-publish after a correction.
 
-## After uploading a new version
-Press **Ctrl+F5** (hard refresh) on every open tab. From version 4 onwards the page checks for updates itself and shows an
-"A new version is available - Update now" bar (GitHub can take up to 10 minutes to publish a new upload). GitHub Pages and browsers keep the old page for a few minutes.
-The footer shows the version number (**Version 4.0**) so you can confirm you are on the new version.
+## Data safety
+* Every change is saved online about half a second later and also on the device. If the internet drops, the page says so and retries.
+* Each save carries a revision number. If the same tournament is changed from two places, the later save is refused and the latest version is loaded (nothing is silently overwritten).
+* **Export > Full backup** gives a signed `.json` file; **Import** restores it.
 
-## What's new in this version
-* **View Live Pairing & Result** (player/parent page): tournament name box, details (date, venue, organiser, arbiter),
-  tabs *View Pairing* / *Standing* / *List of Players*, ratings and points next to names, PDF export only.
-* **Round-wise standings** in both organiser and viewer: one entry per round ("Standing of Round 02"). Publishing a round's
-  pairing automatically publishes the previous round's results and standing.
-* **Pairing table columns**: Bd, White, Rtg, Pts, Result, Black, Rtg, Pts (organiser, viewer and PDF).
-* **PDF export**: *Pairing PDF* and *Standing PDF* for any round (organiser and viewer).
-* **Copy Tournament / WhatsApp**: shares a direct link `...?t=CT-XXXXXX`; players open the live page with one tap.
-* **Edit tournament details**: updates the live page instantly.
-* **Pairing rules (customise)**: round-1 colour, bye points, top-scorer colour exception, repeated-float minimisation, colour relaxation.
-* **Withdrawn players** list with *include from next round* / *from current round* (current round needs a free bye player).
-* **Export**: *Full backup* (everything) or *through selected round*; files carry a checksum, and a signature
-  that is verified when you import into the same tournament. Edited or damaged files are rejected before anything changes.
-  A copy of your previous data is kept on the device before every import.
+## Security notes
+* Row Level Security: owners read/write only their own private tournaments; anyone can read only `published`; nobody can write `published` except through the `publish_tournament` function, which checks ownership.
+* The app runs only on the addresses in `ALLOWED_HOSTS` (config.js).
+* Passwords are handled by Supabase (never stored or seen by this app).
 
-## How it works
-* **Create tournament**: gets a unique ID (`CT-XXXXXX`) and your organiser password.
-* **Organiser login**: ID + password, from any browser or device.
-* **Participants**: press *View live status*, type the ID. No password.
-* Any number of tournaments can run at once: each ID is a separate tournament. You can also keep
-  several browser tabs open, each logged into a different tournament.
-* **Publish pairings / Publish results** controls what participants see; they refresh every 4 seconds.
-
-## Data safety (logout, closed tab, crash, no internet)
-* Every change is saved **online** (Firebase) about half a second after you make it,
-  and **also on the device** (browser storage) instantly.
-* If the internet drops, work continues; the page shows "Offline: kept on this device" and retries
-  every 10 seconds and when the connection returns.
-* **Log out / close the tab / browser crash**: log in again with the tournament ID and password.
-  The app loads the online copy and the device copy and uses the **newer** one, so nothing is lost.
-  The login screen also lists tournaments saved on that device so you can pick the ID.
-* If you log in from another device, you get the online copy. Changes made in two browsers on
-  the same tournament sync automatically (last save wins if you edit at the exact same time).
-* Use **Export > Data (.json)** for an extra backup file; **Import** or "continue from file" restores it.
-
-## Limits and security notes
-* The password cannot be recovered. Keep the ID and password safe, and keep a .json backup.
-* Passwords are checked with a strong hash in the browser and enforced by the Firebase rules,
-  but there is no server-side limit on wrong guesses (the page locks for 30 s after 5 tries).
-  Use a long password (8+ characters).
-* Anyone who knows the Firebase URL can create new tournament IDs (it is a free public app).
-  Watch usage in the Firebase console; you can delete a tournament with the **Delete** button.
-* Free Firebase plan: 1 GB stored, 10 GB/month downloads. Each live viewer uses roughly 5 MB per hour,
-  so a few hundred participants for a day of play is comfortable.
-* PDF export prints Latin letters only (use CSV for Hindi names). PDF needs internet for its library.
-* Pairing is a close approximation of the FIDE Dutch system, not a certified implementation. For rated events, verify
-  with an arbiter-approved program (e.g. JaVaFo).
+## Known limits
+* Pairing follows FIDE Dutch principles but is not a certified implementation; for rated events verify with an approved program (e.g. JaVaFo). In very long Swiss events (rounds close to players-1) a round can have no legal pairing; the app then says so and you can reduce rounds or pair manually.
+* PDF export prints Latin letters only (use CSV for Hindi names).

@@ -18,7 +18,7 @@ function vrender(){const P=S.pub,t=S.fmt==='team',nr=S.rounds.length;
  else{let o='';for(let n=P.res;n>=1;n--)o+=`<details class="card" ${n===P.res?'open':''}><summary><b>Standing of ${RN(n)}</b></summary><div class="sc">${stHTML(n)}</div></details>`;$('vp2').innerHTML=o}
  vfind()}
 function viewerStart(id){if(unsub){unsub();unsub=null}$('gate').hidden=true;$('vb').hidden=false;$('vb').textContent='← Home';$('setup').hidden=true;$('app').hidden=true;$('vw').hidden=false;
- if(!dbh){$('vmsg').textContent='Backend not configured. Open config/config.js and set FIREBASE_URL (see README).';return}
+ if(!dbh){$('vmsg').textContent='Backend not configured. Open config/config.js (see README).';return}
  unsub=dbh.doc('t/'+id).onSnapshot(s=>{let d=null;try{d=s.exists?JSON.parse(s.data().j):null}catch(e){}
   if(!d){S=null;$('vmsg').textContent='Tournament not found, or nothing published yet. This page updates automatically.';$('vrl').innerHTML=$('vp2').innerHTML=$('vp3').innerHTML=$('vmy').innerHTML='';return}
   if(!Array.isArray(d.rounds)||!Array.isArray(d.ps)||!d.pub)return;d.ps.forEach(p=>p.name=cl(p.name));d.name=cl(d.name);d.det=sdet(d.det);const prev=S;S=d;S.vo=1;if(!prev||prev.pub.res!==d.pub.res)VS=0;vrender()},()=>{$('vmsg').textContent='Could not load the live data.'})}

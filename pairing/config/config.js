@@ -21,9 +21,9 @@ window.MYCHESS64={
   /* false = the app refuses to run inside an iframe on another website. */
   ALLOW_EMBED:false,
 
-  /* Firebase Realtime Database URL (no trailing slash needed). */
-  FIREBASE_URL:"https://mychess64-25df9-default-rtdb.asia-southeast1.firebasedatabase.app"
+  /* Supabase project (Project Settings > API). The anon key is public by design:
+     security comes from the Row Level Security rules in supabase/schema.sql. */
+  SUPABASE_URL:"https://YOUR-PROJECT.supabase.co",
+  SUPABASE_ANON_KEY:"YOUR-ANON-PUBLIC-KEY"
 };
 
-/* kept for compatibility with older code */
-window.FIREBASE_URL=window.MYCHESS64.FIREBASE_URL;

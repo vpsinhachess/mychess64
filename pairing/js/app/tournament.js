@@ -18,7 +18,7 @@ async function start(){
  }else if(f==='rr'||f==='league'){S.rounds=rrRounds(n,f==='league');S.R=S.rounds.length}
  else{const k=koFirst(n);S.rounds=[k.g];S.R=k.R}
  if(!await mkT()){S=null;return}
- save();watch();render()}
+ save();watch();render();autoPub()}
 function next(){
  const e=$('e2');e.textContent='';
  const last=S.rounds[S.rounds.length-1];
@@ -26,7 +26,7 @@ function next(){
  if(S.rounds.length>=S.R)return;
  const g=S.fmt==='ko'?koNext():swissNext();
  if(!g){e.textContent='No valid pairing found (fewer than 2 active players, or search limit reached).';return}
- S.rounds.push(g);S.pend={};S.view=S.rounds.length-1;if(S.warn){toast(S.warn);delete S.warn}save();render()}
+ S.rounds.push(g);S.pend={};S.view=S.rounds.length-1;if(S.warn){toast(S.warn);delete S.warn}save();render();autoPub()}
 function setRes(r,i,v){const g=S.rounds[r][i],fo=v[0]==='f';g.f=fo?1:0;g.s=v===''?null:fo?+v.slice(1):+v;
  if(r===S.rounds.length-1&&(S.fmt==='swiss'||S.fmt==='team')){delete S.pend[g.w];delete S.pend[g.b];if(fo){S.pend[g.s===1?g.b:g.w]=0;toast('Absent player is set to − for the next round.')}}
  save();render()}
