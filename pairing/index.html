@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/layout.css?v=5.0">
 <link rel="stylesheet" href="css/components.css?v=5.0">
 <link rel="stylesheet" href="css/tables.css?v=5.0">
+<link rel="stylesheet" href="css/public.css?v=5.0">
 <script src="config/config.js?v=5.0"></script>
 <script src="config/version.js?v=5.0"></script>
 <script src="js/core/guard.js?v=5.0"></script>
@@ -67,7 +68,7 @@
   </div>
   <div class="card" style="flex:2;min-width:260px"><b>View Live Pairing &amp; Result</b><p class="mu">No login needed. All published tournaments stay here permanently.</p>
    <div class="row"><input id="pi" placeholder="Tournament ID (CT-XXXXXX)"><button class="p" onclick="enterP()">Open</button></div><div class="msg" id="pe"></div>
-   <label>Search the archive (name, venue or ID)</label><input id="aq" placeholder="Search tournaments" oninput="archive()" style="width:100%;box-sizing:border-box"><div class="sc" id="arc" style="margin-top:8px"></div></div></div>
+   <label>Search the archive (name, venue or ID)</label><input id="aq" placeholder="Search tournaments" oninput="archive()" style="width:100%;box-sizing:border-box"><div class="chips" id="af"></div><div class="tg" id="arc"></div></div></div>
  <p class="mu" id="gm"></p></div>
 <div id="setup" class="card" hidden>
  <div class="row">
@@ -136,14 +137,15 @@ Harsh, 1700</textarea>
  <details class="card"><summary><b>FIDE rules applied (Swiss)</b></summary><ul class="mu"><li>Two players never meet twice; forfeited games do not count as played.</li><li>Pairing inside score groups: top half (S1) against bottom half (S2) by rating. The search first minimises the number of players floated to another score group, then the number of players who do not get their colour preference. If no legal pairing exists, colour rules are relaxed and you are told.</li><li>Buchholz ignores unplayed rounds (no virtual opponents).</li><li>Pairing-allocated bye (1 pt) goes to the lowest-ranked player of the lowest score group who has no bye or forfeit win yet.</li><li>Colours: nobody gets the same colour 3 times in a row or a colour difference above 2; two players with the same absolute preference are not paired; the stronger preference is served first; colour is alternated otherwise.</li><li>Last round: players scoring above 50% may be given an unfavourable colour (top-scorer exception).</li><li>Forfeits give the full point to the present player, no colours and no Buchholz credit.</li><li>Late entrants receive 0, ½ or 1 entry point and are paired from the next round. Absent players are not paired and receive 0, ½ or 1 point (arbiter's choice). Withdrawn players are never paired again.</li></ul></details>
 </div>
 <div id="vw" hidden>
- <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span class="ok">● Live</span><button id="vb" hidden onclick="vback()">← Home</button></div>
- <div class="tbox" id="vname"></div><div class="tdet" id="vdet"></div>
- <div class="mu" id="vs" style="text-align:center;margin:4px 0 8px"></div>
+ <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><button id="vb" hidden onclick="vback()">← Home</button><span class="ok">● Live</span></div>
+ <section class="hero"><div class="tbox" id="vname"></div><div class="vchips" id="vdet"></div><div id="vs"></div>
+  <div class="row"><button class="p" onclick="vcopy()">🔗 Copy link</button><button onclick="vwa()">🟢 WhatsApp</button></div></section>
  <div class="msg" id="vmsg"></div>
- <div class="tabs"><button id="vt1" class="on" onclick="VT=1;vrender()">View Pairing</button><button id="vt2" onclick="VT=2;vrender()">Standing</button><button id="vt3" onclick="VT=3;vrender()">List of Players</button></div>
- <div id="vp1"><input id="vf" placeholder="🔍 Find a player to see all their games" oninput="vfind()" style="width:100%;box-sizing:border-box;margin-bottom:8px"><div class="card sc" id="vmy"></div><div id="vrl"></div></div>
- <div id="vp2" hidden></div><div id="vp3" hidden></div>
- <div class="card bar"><b>Export</b><select id="vxr"></select><button onclick="xPDF('pair')">📄 Pairing PDF</button><button onclick="xPDF('stand')">📄 Standing PDF</button></div>
+ <div class="srch"><input id="vf" placeholder="🔍 Find a player" oninput="vfind()" autocomplete="off"><div id="vmy"></div></div>
+ <div class="tabs vtabs"><button id="vt1" class="on" onclick="VT=1;vrender()">♟ Pairings</button><button id="vt2" onclick="VT=2;vrender()">🏆 Standings</button><button id="vt3" onclick="VT=3;vrender()">▦ Crosstable</button><button id="vt4" onclick="VT=4;vrender()">👥 Players</button></div>
+ <div id="vp1"></div><div id="vp2" hidden></div><div id="vp3" hidden></div><div id="vp4" hidden></div>
+ <div class="card bar"><b>Download</b><select id="vxr"></select><button onclick="xPDF('pair')">📄 Pairing PDF</button><button onclick="xPDF('stand')">📄 Standing PDF</button></div>
+ <div id="vcard" class="modal" hidden onclick="if(event.target===this)vpx()"><div class="mbox" id="vcb"></div></div>
 </div>
 </main>
 <footer class="ft"><img class="fl" src="assets/img/logo-footer.png" alt="MyChess64" width="110" height="84">
