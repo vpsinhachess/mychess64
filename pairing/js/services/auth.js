@@ -1,9 +1,9 @@
 /* js/services/auth.js - Organiser / arbiter accounts (Supabase Auth), create tournament, open tournament, public entry. */
-let USER=null;
+let USER=null,DEMO=false,DM={s:{},t:{}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function authInit(){if(!SB)return;
  try{const{data}=await SB.auth.getSession();USER=data.session?data.session.user:null}catch(e){USER=null}
- SB.auth.onAuthStateChange((ev,s)=>{USER=s?s.user:null;
+ SB.auth.onAuthStateChange((ev,s)=>{if(DEMO)return;USER=s?s.user:null;
   if(ev==='PASSWORD_RECOVERY'){$('rp').hidden=false;$('ao').hidden=true;$('ai').hidden=true}
   else if(ev==='SIGNED_OUT'&&TID&&S&&!S.vo)toast('You were signed out. Sign in again to keep saving online.');
   if(!TID)setTimeout(gateUI,0)})}
@@ -28,8 +28,13 @@ async function forgot(){const e=$('le');e.textContent='';if(needSB(e))return;con
 async function setPw(){const e=$('rpe'),pw=$('rpw').value;if(pw.length<8){e.textContent='At least 8 characters.';return}
  const{error}=await SB.auth.updateUser({password:pw});if(error){e.textContent=error.message;return}
  $('rpw').value='';$('rp').hidden=true;gateUI();toast('Password changed.')}
-async function signOut(){try{if(TID&&S&&!S.vo)await save(true)}catch(x){}try{await SB.auth.signOut()}catch(x){}USER=null;home()}
+function demoStart(){DEMO=true;DM={s:{},t:{}};USER={id:'demo',email:'demo@mychess64.com',user_metadata:{role:'demo'}};
+ dbh={doc:p=>{const m=DM[p[0]],id=p.slice(2);return{get:async()=>({exists:!!m[id],data:()=>m[id]?{j:m[id]}:null}),set:async d=>{m[id]=d.j},delete:async()=>{delete m[id]},onSnapshot:()=>()=>{}}}};
+ document.body.classList.add('demo');$('le').textContent='';gateUI();toast('Demo mode: nothing is saved online or published.')}
+async function signOut(){if(DEMO){DEMO=false;DM={s:{},t:{}};USER=null;dbh=SB?{doc:mkDoc}:null;document.body.classList.remove('demo');home();return}
+ try{if(TID&&S&&!S.vo)await save(true)}catch(x){}try{await SB.auth.signOut()}catch(x){}USER=null;home()}
 async function mkT(){const e=$('e1');
+ if(DEMO){const id='CT-'+rid(6);S.rev=1;DM.s[id]=JSON.stringify(S);TID=id;SREV=1;S.psig='';document.body.classList.add('os');toast('Demo tournament created: '+id);return true}
  if(!SB||!USER){e.textContent='Please sign in first.';return false}
  try{S.rev=1;let id=null;
   for(let k=0;k<10&&!id;k++){const c='CT-'+rid(6),{error}=await SB.from('tournaments').insert({id:c,owner:USER.id,data:S,rev:1});
@@ -37,7 +42,8 @@ async function mkT(){const e=$('e1');
   if(!id)throw{message:'could not get a free ID, try again'};
   TID=id;SREV=1;S.psig='';document.body.classList.add('os');toast('Tournament created. ID: '+id);return true}
  catch(x){S.rev=0;e.textContent='Could not create the tournament: '+((x&&x.message)||'error');return false}}
-async function myList(){const el=$('my');if(!USER||!SB){el.innerHTML='';return}
+async function myList(){const el=$('my');
+ if(DEMO){const k=Object.keys(DM.s);el.innerHTML=k.length?'<b>Demo tournaments</b><div class="mylist">'+k.map(i=>{let n='';try{n=JSON.parse(DM.s[i]).name}catch(x){}return `<button onclick="openT('${i}')">${i}${n?' \u00b7 '+esc(n):''}</button>`}).join(' ')+'</div>':'<p class="mu">No demo tournaments yet.</p>';return}if(!USER||!SB){el.innerHTML='';return}
  const{data,error}=await SB.from('tournaments').select('id,updated_at,name:data->>name').order('updated_at',{ascending:false}).limit(100);
  if(error){el.innerHTML='<p class="msg">Could not load your tournaments.</p>';return}
  el.innerHTML=data.length?'<b>My tournaments</b><div class="mylist">'+data.map(t=>`<button onclick="openT('${esc(t.id)}')">${esc(t.id)}${t.name?' · '+esc(t.name):''}</button>`).join(' ')+'</div>':'<p class="mu">No tournaments yet. Press Create tournament.</p>'}

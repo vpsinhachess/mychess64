@@ -14,6 +14,6 @@ async function reset(){if(TID&&S&&!S.vo){try{await save(true)}catch(e){}}home()}
 function watch(){if(unsubS)unsubS();unsubS=dbh.doc('s/'+TID).onSnapshot(sn=>{if(!sn.exists||!S||S.vo||ORG||dirty)return;let d;try{d=JSON.parse(sn.data().j)}catch(e){return}
  if((d.rev||0)>(S.rev||0)){S=d;S.pend=S.pend||{};S.pub=S.pub||{pair:0,res:0};SREV=d.rev||0;render();toast('Updated from another device.')}})}
 let dd=0;async function delT(){
- if(S&&S.pub&&S.pub.pair>0)return toast('Published tournaments are kept permanently and cannot be deleted.');
+ if(!DEMO&&S&&S.pub&&S.pub.pair>0)return toast('Published tournaments are kept permanently and cannot be deleted.');
  if(!dd){dd=1;toast('Press Delete again to permanently remove this unpublished tournament.');setTimeout(()=>dd=0,4000);return}dd=0;
  try{const id=TID;clearTimeout(sv);await dbh.doc('s/'+id).delete();try{localStorage.removeItem('chessBak:'+id)}catch(x){}S=null;TID=null;home();toast('Tournament '+id+' deleted.')}catch(e){toast((e&&e.message)||'Delete failed.')}}

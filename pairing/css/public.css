@@ -24,3 +24,5 @@
 .modal{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center}.modal[hidden]{display:none}
 .mbox{background:var(--card);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
 @media(min-width:700px){.modal{align-items:center}.mbox{border-radius:16px}}
+
+#demob{display:none;background:#fff2a8;color:#222;border:1px solid #e0c200;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:13.5px}body.demo #demob{display:block}#demob button{margin-left:8px;padding:2px 10px}

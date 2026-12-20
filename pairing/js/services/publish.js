@@ -20,5 +20,5 @@ async function unpub(){toast('Published pairings are permanent. Fix a mistake an
 function autoPub(){const n=S.rounds.length;let k=0;
  for(let i=0;i<n-1;i++){if(!S.rounds[i].every(g=>g.b===null||g.s!==null))break;k=i+1}
  S.pub.pair=Math.max(S.pub.pair,n);S.pub.res=Math.max(S.pub.res,k);
- return pubSend('Published. Public link: '+pubUrl())}
+ return pubSend(DEMO?'Demo: pairing ready. Press Preview to see the public page.':'Published. Public link: '+pubUrl())}
 function pubUrl(){return((window.MYCHESS64&&MYCHESS64.SITE_URL)?MYCHESS64.SITE_URL.replace(/\/+$/,''):location.origin)+location.pathname+'?t='+TID}

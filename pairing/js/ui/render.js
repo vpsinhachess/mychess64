@@ -3,7 +3,7 @@ function render(){
  $('setup').hidden=!!S;$('app').hidden=!S;if(!S)return;
  const names={swiss:'Swiss',rr:'Round Robin',league:'League',ko:'Knockout',team:'Team Swiss'};
  const v=Math.min(S.view,S.rounds.length-1),rd=S.rounds[v],t=S.fmt==='team',ko=S.fmt==='ko';
- $('ttl').textContent=(S.name?S.name+' · ':'')+names[S.fmt];$('tid').innerHTML='Tournament ID: '+TID+' \u00b7 Public link: <a href="'+pubUrl()+'" target="_blank" rel="noopener">'+pubUrl()+'</a>';hdr('oname','odet');if(FD!==TID){fillDet();FD=TID}$('orp').hidden=!(S.fmt==='swiss'||S.fmt==='team');
+ $('ttl').textContent=(S.name?S.name+' · ':'')+names[S.fmt];$('tid').innerHTML=DEMO?'Demo tournament '+TID+' (not published, nothing is saved online)':'Tournament ID: '+TID+' \u00b7 Public link: <a href="'+pubUrl()+'" target="_blank" rel="noopener">'+pubUrl()+'</a>';hdr('oname','odet');if(FD!==TID){fillDet();FD=TID}$('orp').hidden=!(S.fmt==='swiss'||S.fmt==='team');
  PRE=stats(S.rounds.slice(0,v));$('xr').innerHTML=S.rounds.map((_,i)=>`<option value="${i+1}" ${i===v?'selected':''}>${RN(i+1)}</option>`).join('');
  $('ud').hidden=S.rounds.length<2||S.fmt==='rr'||S.fmt==='league';
  $('tb').value=S.tb||0;rp();pst();nav(0);
