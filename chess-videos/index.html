@@ -1,115 +1,156 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Puzzle Video Maker and Videos | MyChess64</title>
-<meta name="description" content="Make chess challenge videos, GIFs and images from a FEN, PGN, Lichess or Chess.com puzzle, and watch MyChess64 puzzle videos.">
+<title>Free Chess Puzzle Video Maker: Shorts, GIF and Images | MyChess64</title>
+<meta name="description" content="Free chess video maker by MyChess64. Turn a FEN, PGN, Lichess or Chess.com puzzle into a branded countdown video, GIF or image for YouTube Shorts, YouTube and Facebook.">
+<meta name="keywords" content="chess video maker, chess puzzle shorts, checkmate challenge, mate in 2, PGN to video, FEN to GIF, MyChess64">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="https://www.mychess64.com/chess-videos/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MyChess64">
+<meta property="og:title" content="Chess Puzzle Video Maker | MyChess64">
+<meta property="og:description" content="Make branded checkmate challenge videos from any chess position.">
+<meta property="og:url" content="https://www.mychess64.com/chess-videos/">
+<meta property="og:image" content="https://www.mychess64.com/chess-videos/assets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MyChess64 Chess Video Studio","url":"https://www.mychess64.com/chess-videos/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","description":"Create chess puzzle videos, GIFs and images from FEN or PGN.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"MyChess64","url":"https://www.mychess64.com"}}</script>
 <style>
-:root{color-scheme:light dark;--bg:#f4f8ff;--card:#fff;--ink:#0b1d36;--blue:#0a5fd6}
-@media (prefers-color-scheme:dark){:root{--bg:#061130;--card:#0d1c44;--ink:#fff;--blue:#ffb319}}
-body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
-main{max-width:1100px;margin:auto}.cols{display:flex;flex-wrap:wrap;gap:16px}
-section{background:var(--card);padding:16px;border-radius:12px;flex:1;min-width:280px;margin-bottom:16px}
-label{display:block;margin-top:10px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin-top:4px}
-button{cursor:pointer;font-weight:700}canvas,video,#out img{max-width:100%;max-height:70vh;display:block;margin:auto}
-a{color:var(--blue)}.logo{width:280px;max-width:100%;background:#fff;border-radius:12px;padding:8px}
-iframe{width:100%;aspect-ratio:16/9;border:0}
-</style></head><body><main>
-<a href="https://www.mychess64.com"><img class="logo" src="assets/logo.png" alt="MyChess64"></a>
-<h1>Chess video studio</h1>
-<div class="cols">
-<section>
-<label>Puzzle from<select id="source"><option value="fen">Paste FEN</option><option value="pgn">PGN</option><option value="ld">Lichess daily</option><option value="lr">Lichess random</option><option value="cd">Chess.com daily</option><option value="cr">Chess.com random</option></select></label>
-<label>FEN<input id="fen" value="6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1"></label>
-<label>Solution moves (optional for mate in 1 or 2)<input id="moves" placeholder="Nf7#"></label>
-<label>PGN (paste or choose a file)<textarea id="pgn" rows="4"></textarea><input type="file" id="file" accept=".pgn"></label>
-<label>Countdown<select id="timer"><option>10</option><option>20</option><option>30</option></select></label>
-<label>Design<select id="design"><option>brand</option><option>light</option><option>classic</option><option>wood</option><option>midnight</option></select></label>
-<label>Size<select id="size"><option value="shorts">Shorts 9:16</option><option value="youtube">YouTube 16:9</option><option value="facebook">Facebook 4:5</option></select></label>
-<button id="load">1. Load puzzle</button>
-<button id="video">2. Make video</button>
-<button id="gif">Save GIF</button>
-<button id="image">Save image</button>
-<p id="status" role="status">Load a puzzle to start.</p>
-</section>
-<section><canvas id="cv" width="1080" height="1920"></canvas><div id="out"></div></section>
+:root{--bg:#061130;--card:#0d1c44;--line:#27407f;--ink:#fff;--muted:#b7c6ee;--gold:#ffc233;--blue:#1677ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0a1f55,var(--bg) 520px);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1160px;margin:auto;padding:0 16px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 0}
+.logo{width:230px;background:#fff;border:2px solid var(--gold);border-radius:12px;padding:6px}
+nav a{color:var(--ink);text-decoration:none;margin-left:18px;font-weight:600}a{color:var(--gold)}
+h1{font-size:clamp(24px,4vw,36px);margin:12px 0 4px}h2{font-size:18px;margin:0 0 8px;color:var(--gold)}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;margin-top:8px;font-weight:600;font-size:13px}
+input,select,textarea{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#071335;color:var(--ink);font:inherit}
+button{padding:12px;border:0;border-radius:9px;background:var(--blue);color:#fff;font:700 15px system-ui;cursor:pointer;width:100%;margin-top:10px}
+button.alt{background:#233a78}button.go{background:var(--gold);color:#0b1d36}button.yt{background:#e11d2a}button:disabled{opacity:.5}
+.preview{position:sticky;top:12px;text-align:center}canvas,video,#out img{max-width:100%;max-height:74vh;border-radius:10px}
+#out a{display:block;margin-top:8px}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}summary{cursor:pointer;font-weight:700;color:var(--gold)}
+footer{padding:20px 0;color:var(--muted);font-size:13px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.preview{position:static}}
+</style></head><body><div class="wrap">
+<header><a href="https://www.mychess64.com"><img class="logo" src="assets/logo.png" alt="MyChess64: Learn, Play, Improve"></a>
+<nav><a href="https://www.mychess64.com">Home</a><a href="https://www.mychess64.com/tools/chess-gif-video-maker/">Game video maker</a><a href="#videos">Videos</a></nav></header>
+<main><h1>Chess Puzzle Video Maker</h1><p class="muted">Turn any position into a branded checkmate challenge for Shorts, YouTube and Facebook.</p>
+<div class="grid"><div>
+<section class="card"><h2>1. Choose a puzzle</h2>
+<label>Source<select id="source"><option value="fen">Paste FEN</option><option value="pgn">PGN</option><option value="ld">Lichess daily</option><option value="lr">Lichess random</option><option value="cd">Chess.com daily</option><option value="cr">Chess.com random</option></select></label>
+<div data-for="fen"><label>FEN<input id="fen" value="6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1"></label><label>Solution moves (optional for mate in 1 or 2)<input id="moves" placeholder="Nf7#"></label></div>
+<div data-for="pgn" hidden><label>Paste PGN<textarea id="pgn" rows="4"></textarea></label><label>or choose a file<input type="file" id="file" accept=".pgn"></label></div>
+<button id="load">Load puzzle</button></section>
+<section class="card"><h2>2. Style</h2><div class="row">
+<label>Countdown<select id="timer"><option value="10">10 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label>
+<label>Design<select id="design"><option value="brand">MyChess64 brown</option><option value="blue">Lichess blue</option><option value="green">Lichess green</option><option value="light">Light</option><option value="midnight">Midnight</option></select></label>
+<label>Size<select id="size"><option value="shorts">Shorts 9:16</option><option value="youtube">YouTube 16:9</option><option value="facebook">Facebook 4:5</option></select></label></div></section>
+<section class="card"><h2>3. Create</h2><button class="go" id="video">Make video with sound</button>
+<div class="row"><button class="alt" id="gif">Save GIF</button><button class="alt" id="image">Save image</button></div><p id="status" role="status">Loading.</p></section>
+<section class="card"><h2>4. Publish</h2>
+<label>Title<input id="title" maxlength="100"></label><label>SEO description<textarea id="desc" rows="9"></textarea></label>
+<button class="alt" id="copy">Copy title and description</button>
+<details><summary>Upload to YouTube</summary>
+<label>Google OAuth client ID (Web application)<input id="cid" placeholder="...apps.googleusercontent.com"></label>
+<div class="row"><label>Visibility<select id="privacy"><option>private</option><option>unlisted</option><option>public</option></select></label>
+<label>Made for kids<select id="kids"><option value="">No</option><option value="1">Yes</option></select></label></div>
+<button class="yt" id="upload">Upload to YouTube</button><p id="ustatus" role="status"></p></details></section>
 </div>
-<section>
-<h2>Upload to YouTube</h2>
-<label>Google OAuth client ID (Web application type)<input id="cid" placeholder="...apps.googleusercontent.com"></label>
-<label>Title<input id="title" maxlength="100"></label>
-<label>Description<textarea id="desc" rows="4"></textarea></label>
-<label>Visibility<select id="privacy"><option>private</option><option>unlisted</option><option>public</option></select></label>
-<label>Made for kids<select id="kids"><option value="">No</option><option value="1">Yes</option></select></label>
-<button id="upload">3. Upload to YouTube</button>
-<p id="ustatus" role="status"></p>
-</section>
-<section><h2>Our puzzle videos</h2><p id="msg">Loading videos.</p><div id="list"></div></section>
-</main>
+<aside class="card preview"><canvas id="cv" width="1080" height="1920" aria-label="Video preview"></canvas><div id="out"></div></aside></div>
+<section class="card" id="videos"><h2>Chess puzzle videos</h2><p id="msg">Loading videos.</p><div id="list"></div></section>
+<section class="card"><h2>How to make a chess puzzle video</h2><p>Paste a FEN or PGN, or load a Lichess or Chess.com puzzle. Pick a 10, 20 or 30 second countdown and a board design, then make your video, animated GIF or image. Each one carries MyChess64 branding and a clear solution.</p></section>
+</main><footer>© MyChess64. Chess pieces by Colin M.L. Burnett (cburnett), CC BY-SA 3.0.</footer></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const $ = id => document.getElementById(id);
-const T = {brand:['#0a1f55','#061130','#fff','#ffb319','#e8f1ff','#2f7ae5','#ffd34d'],
- light:['#fff','#dce9ff','#0b1d36','#0a6cf0','#eef4ff','#6c9ad8','#ffc933'],
- classic:['#14231d','#14231d','#fff','#f6e669','#eeeed2','#769656','#f6e669'],
- wood:['#4a2c17','#24130a','#fff4e0','#ffc15e','#f0d9b5','#b58863','#f7e06e'],
- midnight:['#050505','#1b1033','#fff','#00e5ff','#d9d4ee','#6d5aa8','#00e5ff']};
-const S = {shorts:{c:[1080,1920],b:[36,450],q:126,logo:[540,24,460],hook:[540,268],clock:[540,372,62],bar:[36,1490,1008],foot:[540,1580],site:[540,1700]},
- youtube:{c:[1920,1080],b:[36,36],q:126,logo:[1482,50,620],hook:[1482,390],clock:[1482,570,100],bar:[1112,720,740],foot:[1482,830],site:[1482,990]},
- facebook:{c:[1080,1350],b:[92,250],q:112,logo:[540,14,340],hook:[540,205],clock:[964,90,62],bar:[92,1166,896],foot:[540,1232],site:[540,1305]}};
-const G = {p:'\u265f',n:'\u265e',b:'\u265d',r:'\u265c',q:'\u265b',k:'\u265a'};
-const logo = new Image(); logo.src = 'assets/logo.png';
+// background top, bottom, text, accent, light square, dark square, last move
+const T = {brand:['#0a3a8c','#040d2b','#fff','#ffc233','#f0d9b5','#b58863','rgba(255,196,0,.5)'],
+ blue:['#0a3a8c','#040d2b','#fff','#ffc233','#dee3e6','#8ca2ad','rgba(155,199,0,.45)'],
+ green:['#12372a','#06140f','#fff','#ffc233','#ffffdd','#86a666','rgba(255,220,0,.45)'],
+ light:['#fff','#d5e4ff','#0b1d36','#0a6cf0','#f0d9b5','#b58863','rgba(255,196,0,.5)'],
+ midnight:['#0b0b14','#1b1033','#fff','#00e5ff','#d9d4ee','#6d5aa8','rgba(0,229,255,.4)']};
+const S = {
+ shorts:{c:[1080,1920],logo:[540,36,1000,270,640],head:[540,376,1000],side:[450,492,820],clock:[972,492,56],b:[36,568],q:126,bar:[36,1598,1008],foot:[540,1672],sub:[540,1760],site:[540,1852]},
+ youtube:{c:[1920,1080],logo:[1482,36,800,250,560],head:[1482,345,800],side:[1482,455,800],clock:[1482,630,90],b:[36,36],q:126,bar:[1082,750,800],foot:[1482,832],sub:[1482,925],site:[1482,1022]},
+ facebook:{c:[1080,1350],logo:[470,12,560,150,340],head:[540,215,960],side:null,clock:[950,88,58],b:[60,272],q:120,bar:[60,1244,960],foot:[540,1294],sub:null,site:[540,1332]}};
+const image = src => { const i = new Image(); i.onload = () => puzzle && !busy && draw(frames()[0]); i.src = src; return i; };
+const PIECES = {wk:'PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBzdHlsZT0iY29sb3Itc2NoZW1lOmxpZ2h0IG9ubHkiIHZpZXdCb3g9IjAgMCA0NSA0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjUiPjxwYXRoIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1Ii8+PHBhdGggZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIGQ9Ik0yMi41IDI1czQuNS03LjUgMy0xMC41YzAgMC0xLTIuNS0zLTIuNXMtMyAyLjUtMyAyLjVjLTEuNSAzIDMgMTAuNSAzIDEwLjUiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTB6Ii8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==',wq:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBkPSJNOCAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDBtMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwTTQxIDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgME0xNiA4LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwTTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwIi8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTR6Ii8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik05IDI2YzAgMiAxLjUgMiAyLjUgNCAxIDEuNSAxIDEgLjUgMy41LTEuNSAxLTEuNSAyLjUtMS41IDIuNS0xLjUgMS41LjUgMi41LjUgMi41IDYuNSAxIDE2LjUgMSAyMyAwIDAgMCAxLjUtMSAwLTIuNSAwIDAgLjUtMS41LTEtMi41LS41LTIuNS0uNS0yIC41LTMuNSAxLTIgMi41LTIgMi41LTQtOC41LTEuNS0xOC41LTEuNS0yNyAweiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIvPjwvZz48L3N2Zz4=',wr:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBzdHJva2UtbGluZWNhcD0iYnV0dCIgZD0iTTkgMzloMjd2LTNIOXptMy0zdi00aDIxdjR6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIvPjxwYXRoIGQ9Im0zNCAxNC0zIDNIMTRsLTMtMyIvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBkPSJNMzEgMTd2MTIuNUgxNFYxNyIvPjxwYXRoIGQ9Im0zMSAyOS41IDEuNSAyLjVoLTIwbDEuNS0yLjUiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBkPSJNMTEgMTRoMjMiLz48L2c+PC9zdmc+',wb:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48ZyBmaWxsPSIjZmZmIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTkgMzZjMy4zOS0uOTcgMTAuMTEuNDMgMTMuNS0yIDMuMzkgMi40MyAxMC4xMSAxLjAzIDEzLjUgMiAwIDAgMS42NS41NCAzIDItLjY4Ljk3LTEuNjUuOTktMyAuNS0zLjM5LS45Ny0xMC4xMS40Ni0xMy41LTEtMy4zOSAxLjQ2LTEwLjExLjAzLTEzLjUgMS0xLjM1LjQ5LTIuMzIuNDctMy0uNSAxLjM1LTEuOTQgMy0yIDMtMnoiLz48cGF0aCBkPSJNMTUgMzJjMi41IDIuNSAxMi41IDIuNSAxNSAwIC41LTEuNSAwLTIgMC0yIDAtMi41LTIuNS00LTIuNS00IDUuNS0xLjUgNi0xMS41LTUtMTUuNS0xMSA0LTEwLjUgMTQtNSAxNS41IDAgMC0yLjUgMS41LTIuNSA0IDAgMC0uNS41IDAgMnoiLz48cGF0aCBkPSJNMjUgOGEyLjUgMi41IDAgMSAxLTUgMCAyLjUgMi41IDAgMSAxIDUgMHoiLz48L2c+PHBhdGggc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTE3LjUgMjZoMTBNMTUgMzBoMTVtLTcuNS0xNC41djVNMjAgMThoNSIvPjwvZz48L3N2Zz4=',wn:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMjIgMTBjMTAuNSAxIDE2LjUgOCAxNiAyOUgxNWMwLTkgMTAtNi41IDgtMjEiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMjQgMThjLjM4IDIuOTEtNS41NSA3LjM3LTggOS0zIDItMi44MiA0LjM0LTUgNC0xLjA0Mi0uOTQgMS40MS0zLjA0IDAtMy0xIDAgLjE5IDEuMjMtMSAyLTEgMC00LjAwMyAxLTQtNCAwLTIgNi0xMiA2LTEyczEuODktMS45IDItMy41Yy0uNzMtLjk5NC0uNS0yLS41LTMgMS0xIDMgMi41IDMgMi41aDJzLjc4LTEuOTkyIDIuNS0zYzEgMCAxIDMgMSAzIi8+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTkuNSAyNS41YS41LjUgMCAxIDEtMSAwIC41LjUgMCAxIDEgMSAwbTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjUiLz48L2c+PC9zdmc+',wp:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxwYXRoIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiLz48L3N2Zz4=',bk:'PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBzdHlsZT0iY29sb3Itc2NoZW1lOmxpZ2h0IG9ubHkiIHZpZXdCb3g9IjAgMCA0NSA0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxLjUiPjxwYXRoIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIGQ9Ik0yMi41IDExLjZWNiIvPjxwYXRoIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41Ii8+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTExLjUgMzdhMjIuMyAyMi4zIDAgMCAwIDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTB6Ii8+PHBhdGggc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIwIDhoNSIvPjxwYXRoIHN0cm9rZT0iI2VjZWNlYyIgZD0iTTMyIDI5LjVzOC41LTQgNi05LjdDMzQuMSAxNCAyNSAxOCAyMi41IDI0LjZ2Mi4xLTIuMUMyMCAxOCA5LjkgMTQgNyAxOS45Yy0yLjUgNS42IDQuOCA5IDQuOCA5Ii8+PHBhdGggc3Ryb2tlPSIjZWNlY2VjIiBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiLz48L2c+PC9zdmc+',bq:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48ZyBzdHJva2U9Im5vbmUiPjxjaXJjbGUgY3g9IjYiIGN5PSIxMiIgcj0iMi43NSIvPjxjaXJjbGUgY3g9IjE0IiBjeT0iOSIgcj0iMi43NSIvPjxjaXJjbGUgY3g9IjIyLjUiIGN5PSI4IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMzEiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMzkiIGN5PSIxMiIgcj0iMi43NSIvPjwvZz48cGF0aCBzdHJva2UtbGluZWNhcD0iYnV0dCIgZD0iTTkgMjZjOC41LTEuNSAyMS0xLjUgMjcgMGwyLjUtMTIuNUwzMSAyNWwtLjMtMTQuMS01LjIgMTMuNi0zLTE0LjUtMyAxNC41LTUuMi0xMy42TDE0IDI1IDYuNSAxMy41eiIvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJidXR0IiBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VjZWNlYyIgZD0iTTExIDI5YTM1IDM1IDEgMCAxIDIzIDBtLTIxLjUgMi41aDIwbS0yMSAzYTM1IDM1IDEgMCAwIDIyIDBtLTIzIDNhMzUgMzUgMSAwIDAgMjQgMCIvPjwvZz48L3N2Zz4=',br:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBzdHJva2UtbGluZWNhcD0iYnV0dCIgZD0iTTkgMzloMjd2LTNIOXptMy41LTcgMS41LTIuNWgxN2wxLjUgMi41em0tLjUgNHYtNGgyMXY0eiIvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBkPSJNMTQgMjkuNXYtMTNoMTd2MTN6Ii8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik0xNCAxNi41IDExIDE0aDIzbC0zIDIuNXpNMTEgMTRWOWg0djJoNVY5aDV2Mmg1VjloNHY1eiIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VjZWNlYyIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgc3Ryb2tlLXdpZHRoPSIxIiBkPSJNMTIgMzUuNWgyMW0tMjAtNGgxOW0tMTgtMmgxN20tMTctMTNoMTdNMTEgMTRoMjMiLz48L2c+PC9zdmc+',bb:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48ZyBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCI+PHBhdGggZD0iTTkgMzZjMy40LTEgMTAuMS40IDEzLjUtMiAzLjQgMi40IDEwLjEgMSAxMy41IDIgMCAwIDEuNi41IDMgMi0uNyAxLTEuNiAxLTMgLjUtMy40LTEtMTAuMS41LTEzLjUtMS0zLjQgMS41LTEwLjEgMC0xMy41IDEtMS40LjUtMi4zLjUtMy0uNSAxLjQtMiAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiIGQ9Ik0xNy41IDI2aDEwTTE1IDMwaDE1bS03LjUtMTQuNXY1TTIwIDE4aDUiLz48L2c+PC9zdmc+',bn:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBmaWxsPSIjMDAwIiBkPSJNMjIgMTBjMTAuNSAxIDE2LjUgOCAxNiAyOUgxNWMwLTkgMTAtNi41IDgtMjEiLz48cGF0aCBmaWxsPSIjMDAwIiBkPSJNMjQgMThjLjM4IDIuOTEtNS41NSA3LjM3LTggOS0zIDItMi44MiA0LjM0LTUgNC0xLjA0LS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQgMS00LTQgMC0yIDYtMTIgNi0xMnMxLjg5LTEuOSAyLTMuNWMtLjczLTEtLjUtMi0uNS0zIDEtMSAzIDIuNSAzIDIuNWgycy43OC0yIDIuNS0zYzEgMCAxIDMgMSAzIi8+PHBhdGggZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSIjZWNlY2VjIiBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDBtNS40My05Ljc1YS41IDEuNSAzMCAxIDEtLjg2LS41LjUgMS41IDMwIDEgMSAuODYuNSIvPjxwYXRoIGZpbGw9IiNlY2VjZWMiIHN0cm9rZT0ibm9uZSIgZD0ibTI0LjU1IDEwLjQtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNHMtNS43OS02LjY0LTkuMTktNy4xNnoiLz48L2c+PC9zdmc+',bp:'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxwYXRoIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTIyLjUgOWE0IDQgMCAwIDAtMy4yMiA2LjM4IDYuNDggNi40OCAwIDAgMC0uODcgMTAuNjVjLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3YTYuNDYgNi40NiAwIDAgMC0uODctMTAuNjVBNC4wMSA0LjAxIDAgMCAwIDIyLjUgOXoiLz48L3N2Zz4='};
 const cv = $('cv'), ctx = cv.getContext('2d');
 let puzzle = null, blob = null, busy = false;
+const logo = image('assets/logo.png'), IMG = {};
+for (const k in PIECES) IMG[k] = image('data:image/svg+xml;base64,' + PIECES[k]);
 const say = t => $('status').textContent = t;
 
 function text(s, x, y, px, colour, max) {
   ctx.fillStyle = colour; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = `bold ${px}px system-ui,sans-serif`; ctx.fillText(s, x, y, max);
+  ctx.font = `800 ${px}px system-ui,sans-serif`; ctx.fillText(s, x, y, max);
+}
+function panel(cx, cy, w, h, fill, edge) {
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 20);
+  ctx.fillStyle = fill; ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 5; ctx.stroke(); }
 }
 function draw(f) {
   const [top, bot, ink, acc, li, dk, mark] = T[$('design').value], L = S[$('size').value], [w, h] = L.c;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const box = $('design').value === 'light' ? '#fff' : 'rgba(3,12,40,.85)';
+  const [lx, ly, cw, ch, lw] = L.logo;
+  panel(lx, ly + ch / 2, cw, ch, '#fff', acc);
   if (logo.naturalWidth) {
-    const [cx, y, lw] = L.logo, lh = lw * logo.naturalHeight / logo.naturalWidth;
-    ctx.fillStyle = '#fff'; ctx.fillRect(cx - lw / 2 - 14, y, lw + 28, lh + 16);
-    ctx.drawImage(logo, cx - lw / 2, y + 8, lw, lh);
+    const lh = lw * logo.naturalHeight / logo.naturalWidth;
+    ctx.drawImage(logo, lx - lw / 2, ly + (ch - lh) / 2, lw, lh);
   }
-  const max = $('size').value === 'youtube' ? 800 : 1000;
-  text(f.head, ...L.hook, 60, ink, max);
+  const [hx, hy, hw] = L.head;
+  panel(hx, hy, hw, 84, box, acc); text(f.head, hx, hy, 46, ink, hw - 30);
+  if (L.side) { const [x, y, sw] = L.side; panel(x, y, sw, 84, box, acc); text(f.side, x, y, 46, acc, sw - 30); }
   if (f.clock) {
-    const [x, y, r] = L.clock; ctx.strokeStyle = acc; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); text(f.clock, x, y, r, ink);
+    const [x, y, r] = L.clock, hot = +f.clock <= 3;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = hot ? '#e11d2a' : '#071335'; ctx.fill();
+    ctx.strokeStyle = acc; ctx.lineWidth = 7; ctx.stroke(); text(f.clock, x, y, r, '#fff');
   }
   const board = new Chess(); board.load(f.fen);
   const [x0, y0] = L.b, q = L.q;
+  ctx.fillStyle = acc; ctx.fillRect(x0 - 8, y0 - 8, q * 8 + 16, q * 8 + 16);
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    const sq = 'abcdefgh'[puzzle.flip ? 7 - c : c] + (puzzle.flip ? r + 1 : 8 - r);
-    const x = x0 + c * q, y = y0 + r * q, p = board.get(sq);
-    ctx.fillStyle = f.last && (sq === f.last.from || sq === f.last.to) ? mark : (r + c) % 2 ? dk : li;
-    ctx.fillRect(x, y, q, q);
-    if (p) {
-      text('', 0, 0, q * .82, '#000'); ctx.lineWidth = 6; ctx.lineJoin = 'round';
-      ctx.strokeStyle = p.color === 'w' ? '#000' : '#fff'; ctx.fillStyle = p.color === 'w' ? '#fff' : '#000';
-      const ch = G[p.type] + '\ufe0e';
-      ctx.strokeText(ch, x + q / 2, y + q / 2); ctx.fillText(ch, x + q / 2, y + q / 2);
-    }
+    const file = 'abcdefgh'[puzzle.flip ? 7 - c : c], rank = puzzle.flip ? r + 1 : 8 - r;
+    const sq = file + rank, x = x0 + c * q, y = y0 + r * q, p = board.get(sq), dark = (r + c) % 2;
+    ctx.fillStyle = dark ? dk : li; ctx.fillRect(x, y, q, q);
+    if (f.last && (sq === f.last.from || sq === f.last.to)) { ctx.fillStyle = mark; ctx.fillRect(x, y, q, q); }
+    if (c === 0) text(rank, x + q * .11, y + q * .15, q * .18, dark ? li : dk);
+    if (r === 7) text(file, x + q * .87, y + q * .85, q * .18, dark ? li : dk);
+    if (p && IMG[p.color + p.type].complete) ctx.drawImage(IMG[p.color + p.type], x, y, q, q);
   }
-  if (f.bar) { ctx.fillStyle = acc; ctx.fillRect(L.bar[0], L.bar[1], L.bar[2] * f.bar, 24); }
-  text(f.foot, ...L.foot, 56, acc, max);
-  text('mychess64.com', ...L.site, 40, ink);
+  if (f.bar) { ctx.fillStyle = acc; ctx.fillRect(L.bar[0], L.bar[1], L.bar[2] * f.bar, 16); }
+  text(L.side ? f.foot : f.side, ...L.foot, 44, acc, hw);
+  if (L.sub) { panel(L.sub[0], L.sub[1], 460, 80, '#e11d2a'); text('\u25b6 SUBSCRIBE', ...L.sub, 38, '#fff'); }
+  text('www.mychess64.com', ...L.site, 34, ink);
 }
 function frames() {
   const n = +$('timer').value, side = puzzle.flip ? 'Black' : 'White', list = [];
   const b = new Chess(); b.load(puzzle.fen);
-  for (let i = n; i > 0; i--) list.push({head:`${n} second challenge: ${puzzle.goal}`, foot:`${side} to move`, fen:puzzle.fen, last:puzzle.last, clock:String(i), bar:i / n, secs:1});
-  for (const m of puzzle.moves) { b.move(m); list.push({head:'Solution', foot:m.san, fen:b.fen(), last:m, secs:2}); }
-  list.push({head:'Did you get it?', foot:puzzle.source || 'Comment your first move', fen:b.fen(), last:puzzle.moves.at(-1), secs:3});
+  const head = `${puzzle.goal} | ${n} Second Challenge`;
+  for (let i = n; i > 0; i--) list.push({head, side:`${side} to move`, foot:'Can you solve it?', fen:puzzle.fen, last:puzzle.last, clock:String(i), bar:i / n, secs:1});
+  for (const m of puzzle.moves) { b.move(m); list.push({head:'Solution', side:m.san, foot:'Watch the move', fen:b.fen(), last:m, secs:2, move:true}); }
+  list.push({head:'Did you get it?', side:'Comment your answer', foot:puzzle.source || 'Follow for daily puzzles', fen:b.fen(), last:puzzle.moves.at(-1), secs:3});
   return list;
+}
+function seo() {
+  if (!puzzle) return;
+  const n = $('timer').value, side = puzzle.flip ? 'Black' : 'White', goal = puzzle.goal;
+  const short = $('size').value === 'shorts';
+  $('title').value = `${goal}? ${side} to Move | ${n} Second Chess Puzzle${short ? ' #Shorts' : ''}`.slice(0, 100);
+  $('desc').value = [`Can you solve this chess puzzle in ${n} seconds? ${side} to move: ${goal.toLowerCase()}.`,
+    'Pause the video, find your first move and write it in the comments. The solution follows the countdown.',
+    `Practise chess tactics, checkmate patterns and calculation with MyChess64. Learn, play and improve: https://www.mychess64.com`,
+    `More puzzle videos: https://www.mychess64.com/chess-videos/`,
+    puzzle.link ? `Puzzle source: ${puzzle.link}` : '',
+    'Pieces: cburnett, CC BY-SA 3.0.',
+    `#chess #chesspuzzle #chesstactics ${goal.startsWith('Mate') ? '#checkmate' : '#bestmove'} #mychess64`].filter(Boolean).join('\n\n');
 }
 
 function mate(b, n) {
@@ -189,7 +230,16 @@ function lock(on) { busy = on; document.querySelectorAll('button,select').forEac
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function makeVideo() {
-  const audio = new AudioContext(), dest = audio.createMediaStreamDestination();
+  const audio = new AudioContext(); await audio.resume();
+  const dest = audio.createMediaStreamDestination();
+  // a near-silent tone keeps the audio track running, so each beep stays at its own second
+  const hum = audio.createOscillator(), quiet = audio.createGain();
+  quiet.gain.value = .0001; hum.connect(quiet).connect(dest); hum.start();
+  const beep = (at, hz, len) => {
+    const o = audio.createOscillator(), v = audio.createGain();
+    o.frequency.value = hz; v.gain.setValueAtTime(.35, at); v.gain.exponentialRampToValueAtTime(.001, at + len);
+    o.connect(v).connect(dest); o.start(at); o.stop(at + len);
+  };
   const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
   const stream = new MediaStream([...cv.captureStream(30).getTracks(), ...dest.stream.getTracks()]);
   const list = frames(), chunks = [];
@@ -198,14 +248,16 @@ async function makeVideo() {
   rec.ondataavailable = e => chunks.push(e.data);
   const done = new Promise(r => rec.onstop = r);
   rec.start();
-  for (const f of list) {
-    if (f.clock) {
-      const o = audio.createOscillator(); o.frequency.value = 1000; o.connect(dest);
-      o.start(); o.stop(audio.currentTime + .06);
-    }
-    // redraw often so the recorder keeps receiving frames
-    for (const end = performance.now() + f.secs * 1000; performance.now() < end; await sleep(100)) draw(f);
-  }
+  let end = audio.currentTime + .1;
+  const times = list.map(f => {
+    const at = end; end += f.secs;
+    if (f.clock) beep(at, +f.clock <= 3 ? 1320 : 880, .12);
+    else if (f.move) beep(at, 520, .18);
+    else { beep(at, 660, .25); beep(at + .25, 990, .4); }
+    return end;
+  });
+  for (let i = 0; i < list.length; i++)
+    do { draw(list[i]); await sleep(50); } while (audio.currentTime < times[i]);
   rec.stop(); await done; audio.close();
   blob = new Blob(chunks, {type:type.split(';')[0]});
   const v = document.createElement('video'); v.controls = true; v.src = URL.createObjectURL(blob);
@@ -239,9 +291,7 @@ $('load').onclick = async () => {
   try {
     puzzle = await load(); blob = null; $('out').replaceChildren();
     draw(frames()[0]);
-    const side = puzzle.flip ? 'Black' : 'White';
-    $('title').value = `${$('timer').value} Second Chess Challenge: ${puzzle.goal}, ${side} to move`;
-    $('desc').value = `Comment your first move.\nMore chess: https://www.mychess64.com\n${puzzle.link ? 'Puzzle: ' + puzzle.link + '\n' : ''}#chess #chesspuzzle`;
+    seo();
     say('Puzzle loaded: ' + puzzle.goal);
   } catch (e) { puzzle = null; say(e.message); }
   lock(false);
@@ -252,8 +302,11 @@ $('image').onclick = action(async () => {
   draw(frames()[0]);
   save(await new Promise(r => cv.toBlob(r)), 'mychess64-puzzle.png'); say('Image ready.');
 }, 'Saving image.');
-$('design').onchange = $('size').onchange = $('timer').onchange = () => puzzle && draw(frames()[0]);
-$('file').onchange = async e => { if (e.target.files[0]) { $('pgn').value = await e.target.files[0].text(); $('source').value = 'pgn'; } };
+$('design').onchange = $('size').onchange = $('timer').onchange = () => { if (puzzle) { blob = null; $('out').replaceChildren(); draw(frames()[0]); seo(); } };
+const fields = () => document.querySelectorAll('[data-for]').forEach(e => e.hidden = e.dataset.for !== $('source').value);
+$('source').onchange = fields;
+$('copy').onclick = () => navigator.clipboard.writeText($('title').value + '\n\n' + $('desc').value).then(() => say('Copied.'), () => say('Copy failed. Select the text and copy it.'));
+$('file').onchange = async e => { if (e.target.files[0]) { $('pgn').value = await e.target.files[0].text(); $('source').value = 'pgn'; fields(); } };
 
 try { $('cid').value = localStorage.getItem('mc64cid') || ''; } catch {}
 $('upload').onclick = () => {
@@ -268,7 +321,7 @@ $('upload').onclick = () => {
       try {
         const start = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
           method:'POST', headers:{Authorization:'Bearer ' + token.access_token, 'Content-Type':'application/json', 'X-Upload-Content-Type':blob.type},
-          body:JSON.stringify({snippet:{title:$('title').value || 'Chess puzzle', description:$('desc').value, categoryId:'20'},
+          body:JSON.stringify({snippet:{title:$('title').value || 'Chess puzzle', description:$('desc').value, categoryId:'20', tags:['chess','chess puzzle','checkmate','chess tactics','MyChess64']},
             status:{privacyStatus:$('privacy').value, selfDeclaredMadeForKids:!!$('kids').value}})});
         if (!start.ok) throw new Error((await start.json()).error.message);
         const res = await fetch(start.headers.get('Location'), {method:'PUT', body:blob});
@@ -290,4 +343,5 @@ fetch('https://raw.githubusercontent.com/vpsinhachess/mychess64/main/chess-video
     f.title = v.title; f.allowFullscreen = true; f.loading = 'lazy'; $('list').append(f);
   }
 }).catch(() => $('msg').textContent = 'Videos could not load. Please refresh the page.');
+$('load').click();
 </script></body></html>
