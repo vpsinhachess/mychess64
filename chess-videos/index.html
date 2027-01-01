@@ -63,6 +63,7 @@ footer{padding:20px 0;color:var(--muted);font-size:13px}
 </main><footer>© MyChess64. Chess pieces by Colin M.L. Burnett (cburnett), CC BY-SA 3.0.</footer></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -108,7 +109,7 @@ function draw(f, t = 9) {
   }
   const [hx, hy, hw] = L.head;
   panel(hx, hy, hw, 84, box, acc); text(f.head, hx, hy, 46, ink, hw - 30);
-  if (L.side) { const [x, y, sw] = L.side; panel(x, y, sw, 84, box, acc); text(f.side, x, y, 46, acc, sw - 30); }
+  if (L.side) { let [x, y, sw] = L.side; if (!f.clock) { x = L.head[0]; sw = L.head[2]; } panel(x, y, sw, 84, box, acc); text(f.side, x, y, 46, acc, sw - 30); }
   if (f.clock) {
     const [x, y, r] = L.clock, hot = +f.clock <= 3;
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = hot ? '#e11d2a' : '#071335'; ctx.fill();
@@ -116,7 +117,8 @@ function draw(f, t = 9) {
   }
   const m = f.move, sliding = m && t < SLIDE;
   const board = new Chess(); board.load(sliding ? f.prev : f.fen);
-  const [x0, y0] = L.b, q = L.q;
+  let [x0, y0] = L.b; const q = L.q, hit = t - SLIDE;
+  if (m && m.captured && hit >= 0 && hit < .4) { x0 += Math.sin(hit * 95) * 14 * (1 - hit / .4); y0 += Math.cos(hit * 80) * 10 * (1 - hit / .4); }
   ctx.fillStyle = acc; ctx.fillRect(x0 - 8, y0 - 8, q * 8 + 16, q * 8 + 16);
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     const file = 'abcdefgh'[puzzle.flip ? 7 - c : c], rank = puzzle.flip ? r + 1 : 8 - r;
@@ -127,46 +129,68 @@ function draw(f, t = 9) {
     if (r === 7) text(file, x + q * .87, y + q * .85, q * .18, dark ? li : dk);
     if (p && !(sliding && sq === m.from) && IMG[p.color + p.type].complete) ctx.drawImage(IMG[p.color + p.type], x, y, q, q);
   }
-  if (m) effects(m, t, x0, y0, q);
+  if (m) effects(m, t, x0, y0, q, board);
   if (f.bar) { ctx.fillStyle = acc; ctx.fillRect(L.bar[0], L.bar[1], L.bar[2] * f.bar, 16); }
   text(L.side ? f.foot : f.side, ...L.foot, 44, acc, hw);
   if (L.sub) { panel(L.sub[0], L.sub[1], 460, 80, '#e11d2a'); text('\u25b6 SUBSCRIBE', ...L.sub, 38, '#fff'); }
   text('\u270d Write your answer in the comments', ...L.site, 40, ink, hw);
 }
-// arrow, sliding piece and the capture burst
-function effects(m, t, x0, y0, q) {
+// sliding piece first; arrow, impact and effects only after it lands
+function effects(m, t, x0, y0, q, board) {
   const at = sq => { const c = sq.charCodeAt(0) - 97, r = +sq[1] - 1;
     return [x0 + (puzzle.flip ? 7 - c : c) * q + q / 2, y0 + (puzzle.flip ? r : 7 - r) * q + q / 2]; };
-  const [ax, ay] = at(m.from), [bx, by] = at(m.to);
-  const angle = Math.atan2(by - ay, bx - ax), len = Math.hypot(bx - ax, by - ay);
-  ctx.save(); ctx.translate(ax, ay); ctx.rotate(angle); ctx.globalAlpha = .75; ctx.fillStyle = '#15781b';
-  const end = len - q * .1, neck = end - q * .42, half = q * .09, head = q * .27;
-  ctx.beginPath(); ctx.moveTo(q * .25, -half); ctx.lineTo(neck, -half); ctx.lineTo(neck, -head);
-  ctx.lineTo(end, 0); ctx.lineTo(neck, head); ctx.lineTo(neck, half); ctx.lineTo(q * .25, half); ctx.fill(); ctx.restore();
-  const enemy = m.color === 'w' ? 'b' : 'w';
-  const victim = m.captured && IMG[enemy + m.captured];
-  const [vx, vy] = m.flags.includes('e') ? at(m.to[0] + m.from[1]) : [bx, by];
+  const [ax, ay] = at(m.from), [bx, by] = at(m.to), piece = IMG[m.color + m.piece];
   if (t < SLIDE) {
-    const k = Math.max(0, t / SLIDE), e = k * k * (3 - 2 * k), size = q * (1 + .18 * Math.sin(Math.PI * k));
-    ctx.drawImage(IMG[m.color + m.piece], ax + (bx - ax) * e - size / 2, ay + (by - ay) * e - size / 2, size, size);
-    return;
+    const k = t / SLIDE, e = k * k * (3 - 2 * k);
+    for (let i = 3; i >= 0; i--) {   // motion trail behind the moving piece
+      const p = Math.max(0, e - i * .07), size = q * (1 + .25 * Math.sin(Math.PI * k));
+      ctx.globalAlpha = i ? .22 - i * .05 : 1;
+      ctx.drawImage(piece, ax + (bx - ax) * p - size / 2, ay + (by - ay) * p - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1; return;
   }
-  const k = (t - SLIDE) / .8;
-  if (!victim || k >= 1) return;
-  ctx.save(); ctx.globalAlpha = 1 - k;
-  const glow = ctx.createRadialGradient(vx, vy, 0, vx, vy, q * (.6 + k));
-  glow.addColorStop(0, '#fff'); glow.addColorStop(.35, '#ffc233'); glow.addColorStop(1, 'rgba(255,60,0,0)');
-  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(vx, vy, q * (.6 + k), 0, 7); ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 10 * (1 - k); ctx.beginPath(); ctx.arc(vx, vy, q * (.4 + 1.3 * k), 0, 7); ctx.stroke();
-  for (let i = 0; i < 18; i++) {   // sparks
-    const a = i * 2 * Math.PI / 18, d = q * (.3 + k * (i % 3 + 1) * .55);
-    ctx.fillStyle = i % 2 ? '#ffc233' : '#fff';
-    ctx.beginPath(); ctx.arc(vx + Math.cos(a) * d, vy + Math.sin(a) * d + k * k * q * .5, q * .07 * (1 - k), 0, 7); ctx.fill();
+  const age = t - SLIDE, grow = Math.min(1, age / .22);
+  ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(by - ay, bx - ax));
+  const end = (Math.hypot(bx - ax, by - ay) - q * .08) * grow, neck = end - q * .42, w = q * .1, head = q * .3;
+  ctx.beginPath(); ctx.moveTo(q * .2, -w); ctx.lineTo(neck, -w); ctx.lineTo(neck, -head);
+  ctx.lineTo(end, 0); ctx.lineTo(neck, head); ctx.lineTo(neck, w); ctx.lineTo(q * .2, w); ctx.closePath();
+  ctx.shadowColor = '#7dff6a'; ctx.shadowBlur = 24; ctx.fillStyle = 'rgba(21,140,27,.82)'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#d8ffd0'; ctx.stroke(); ctx.restore();
+  const ring = (x, y, r, width, colour, alpha) => { if (alpha <= 0) return; ctx.globalAlpha = alpha; ctx.lineWidth = width;
+    ctx.strokeStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; };
+  ring(bx, by, q * (.45 + age * 1.2), 7, '#fff', 1 - age / .45);
+  if (m.captured && age < 1.1) {
+    const k = age / 1.1, [vx, vy] = m.flags.includes('e') ? at(m.to[0] + m.from[1]) : [bx, by];
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, 1 - age / .6);
+    const glow = ctx.createRadialGradient(vx, vy, 0, vx, vy, q * (.8 + 2 * k));
+    glow.addColorStop(0, '#fff'); glow.addColorStop(.3, '#ffc233'); glow.addColorStop(1, 'rgba(255,50,0,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(vx, vy, q * (.8 + 2 * k), 0, 7); ctx.fill();
+    for (let i = 0; i < 36; i++) {   // streaking sparks
+      const a = i * 2.4, far = q * (.3 + (1 - (1 - k) ** 3) * (1 + i % 4 * .45)), len = q * .35 * (1 - k);
+      ctx.globalAlpha = 1 - k; ctx.lineWidth = 7 * (1 - k); ctx.strokeStyle = ['#fff', '#ffc233', '#ff6a00'][i % 3];
+      const x = vx + Math.cos(a) * far, y = vy + Math.sin(a) * far + k * k * q * .6;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * len, y - Math.sin(a) * len); ctx.stroke();
+    }
+    ctx.restore();
+    ring(vx, vy, q * (.3 + 2.4 * k), 14 * (1 - k), '#ffc233', 1 - k);
+    ring(vx, vy, q * (.2 + 1.5 * k), 8 * (1 - k), '#fff', 1 - k);
+    const out = m.color === 'w' ? 'b' : 'w';
+    ctx.save(); ctx.globalAlpha = 1 - k; ctx.translate(vx + q * 1.6 * k, vy - q * 2.2 * k + q * 2.6 * k * k); ctx.rotate(k * 9);
+    ctx.drawImage(IMG[out + m.captured], -q * (1 - .4 * k) / 2, -q * (1 - .4 * k) / 2, q * (1 - .4 * k), q * (1 - .4 * k)); ctx.restore();
+    ctx.drawImage(piece, bx - q / 2, by - q / 2, q, q);
   }
-  ctx.translate(vx + q * 1.1 * k, vy - q * 1.4 * k + q * 1.8 * k * k); ctx.rotate(k * 7);   // captured piece flies off
-  const size = q * (1 - .5 * k); ctx.drawImage(victim, -size / 2, -size / 2, size, size); ctx.restore();
+  if (board.in_check()) {   // red pulse on the checked king, banner on mate
+    for (const f of 'abcdefgh') for (let r = 1; r <= 8; r++) {
+      const p = board.get(f + r);
+      if (p && p.type === 'k' && p.color === board.turn()) { const [x, y] = at(f + r);
+        ring(x, y, q * (.52 + .08 * Math.sin(age * 12)), 10, '#ff2b2b', 1); }
+    }
+    if (board.in_checkmate() && age > .35) {
+      const pop = Math.min(1, (age - .35) / .25), cx = x0 + q * 4, cy = y0 + q * 4;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(.6 + .4 * pop, .6 + .4 * pop); ctx.globalAlpha = pop * .95;
+      panel(0, 0, q * 5.6, q * 1.25, '#e11d2a', '#fff'); text('CHECKMATE!', 0, 0, q * .7, '#fff', q * 5.2); ctx.restore();
+    }
+  }
 }
 function frames() {
   const n = +$('timer').value, side = puzzle.flip ? 'Black' : 'White', list = [];
@@ -174,7 +198,7 @@ function frames() {
   const head = `${puzzle.goal} | ${n} Second Challenge`;
   for (let i = n; i > 0; i--) list.push({head, side:`${side} to move`, foot:'Can you solve it?', fen:puzzle.fen, last:puzzle.last, clock:String(i), bar:i / n, secs:1});
   for (const m of puzzle.moves) { const prev = b.fen(); b.move(m); list.push({head:'Solution', side:m.san, foot:m.captured ? 'Capture!' : 'Watch the move', prev, fen:b.fen(), last:m, secs:2, move:m}); }
-  list.push({head:'Did you get it?', side:b.in_checkmate() ? 'Checkmate!' : 'Well played!', foot:puzzle.source || 'Follow for daily puzzles', fen:b.fen(), last:puzzle.moves.at(-1), secs:3});
+  list.push({head:'Did you get it?', side:b.in_checkmate() ? 'Checkmate!' : 'Well played!', foot:'', fen:b.fen(), last:puzzle.moves.at(-1), secs:3});
   return list;
 }
 function seo() {
@@ -187,7 +211,6 @@ function seo() {
     `Practise chess tactics, checkmate patterns and calculation with MyChess64. Learn, play and improve: https://www.mychess64.com`,
     `More puzzle videos: https://www.mychess64.com/chess-videos/`,
     puzzle.link ? `Puzzle source: ${puzzle.link}` : '',
-    'Pieces: cburnett, CC BY-SA 3.0.',
     `#chess #chesspuzzle #chesstactics ${goal.startsWith('Mate') ? '#checkmate' : '#bestmove'} #mychess64`].filter(Boolean).join('\n\n');
 }
 
@@ -267,52 +290,72 @@ function save(data, name) {
 function lock(on) { busy = on; document.querySelectorAll('button,select').forEach(e => e.disabled = on); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function makeVideo() {
-  const audio = new AudioContext(); await audio.resume();
-  const dest = audio.createMediaStreamDestination();
-  // a near-silent tone keeps the audio track running, so each beep stays at its own second
-  const hum = audio.createOscillator(), quiet = audio.createGain();
-  quiet.gain.value = .0001; hum.connect(quiet).connect(dest); hum.start();
-  const beep = (at, hz, len) => {
-    const o = audio.createOscillator(), v = audio.createGain();
-    o.frequency.value = hz; v.gain.setValueAtTime(.35, at); v.gain.exponentialRampToValueAtTime(.001, at + len);
-    o.connect(v).connect(dest); o.start(at); o.stop(at + len);
+// every sound is placed on the same timeline that draws the picture
+async function soundtrack(list, total) {
+  const audio = new OfflineAudioContext(1, Math.ceil(44100 * total), 44100);
+  const tone = (at, hz, len, vol = .35, to = hz, type = 'sine') => {
+    const o = audio.createOscillator(), v = audio.createGain(); o.type = type;
+    o.frequency.setValueAtTime(hz, at); o.frequency.exponentialRampToValueAtTime(to, at + len);
+    v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(.001, at + len);
+    o.connect(v).connect(audio.destination); o.start(at); o.stop(at + len);
   };
   const noise = (at, len, hz, vol) => {
-    const data = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = data.getChannelData(0);
+    const data = audio.createBuffer(1, Math.ceil(44100 * len), 44100), d = data.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
     const src = audio.createBufferSource(), band = audio.createBiquadFilter(), v = audio.createGain();
     src.buffer = data; band.type = 'bandpass'; band.frequency.value = hz; v.gain.value = vol;
-    src.connect(band).connect(v).connect(dest); src.start(at);
+    src.connect(band).connect(v).connect(audio.destination); src.start(at);
   };
-  const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-  const stream = new MediaStream([...cv.captureStream(30).getTracks(), ...dest.stream.getTracks()]);
-  const list = frames(), chunks = [];
-  draw(list[0]);
-  const rec = new MediaRecorder(stream, {mimeType:type, videoBitsPerSecond:6e6});
-  rec.ondataavailable = e => chunks.push(e.data);
-  const done = new Promise(r => rec.onstop = r);
-  rec.start();
-  let end = audio.currentTime + .1;
-  const times = list.map(f => {
-    const at = end; end += f.secs;
-    if (f.clock) beep(at, +f.clock <= 3 ? 1320 : 880, .12);
+  let at = 0;
+  for (const f of list) {
+    if (f.clock) tone(at, +f.clock <= 3 ? 1320 : 880, .12);
     else if (f.move) {
-      noise(at, SLIDE, 2500, .25);
       const hit = at + SLIDE;
-      noise(hit, .12, 900, 2.5); beep(hit, 180, .1);
-      if (f.move.captured) { noise(hit + .02, .5, 3200, 1.6); beep(hit, 90, .45); beep(hit + .06, 1760, .25); }
-    }
-    else { beep(at, 660, .25); beep(at + .25, 990, .4); }
-    return end;
-  });
-  for (let i = 0; i < list.length; i++)
-    do { draw(list[i], audio.currentTime - (times[i] - list[i].secs)); await sleep(25); } while (audio.currentTime < times[i]);
-  rec.stop(); await done; audio.close();
-  blob = new Blob(chunks, {type:type.split(';')[0]});
-  const v = document.createElement('video'); v.controls = true; v.src = URL.createObjectURL(blob);
-  $('out').replaceChildren(v);
-  save(blob, `mychess64-puzzle.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`);
+      noise(at, SLIDE, 1800, .5);
+      noise(hit, .09, 1100, 3); tone(hit, 220, .12, .6, 90, 'triangle');   // wooden knock
+      if (f.move.captured) { noise(hit, .55, 2800, 2); tone(hit, 120, .6, .8, 35); tone(hit + .04, 1900, .3, .2, 600, 'square'); }
+    } else [523, 659, 784, 1047].forEach((hz, i) => tone(at + i * .12, hz, .6, .25));
+    at += f.secs;
+  }
+  return audio.startRendering();
+}
+async function makeVideo() {
+  if (!window.VideoEncoder || !window.Mp4Muxer) throw new Error('Use the latest Chrome or Edge to make videos.');
+  const list = frames(), total = list.reduce((sum, f) => sum + f.secs, 0), fps = 30;
+  draw(list[0]);
+  const width = cv.width, height = cv.height, rate = 44100;
+  const aac = (await AudioEncoder.isConfigSupported({codec:'mp4a.40.2', sampleRate:rate, numberOfChannels:1})).supported;
+  const opusRate = aac ? rate : 48000;
+  const muxer = new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(), fastStart:'in-memory',
+    video:{codec:'avc', width, height}, audio:{codec:aac ? 'aac' : 'opus', numberOfChannels:1, sampleRate:opusRate}});
+  let failed;
+  const video = new VideoEncoder({output:(c, m) => muxer.addVideoChunk(c, m), error:e => failed = e});
+  video.configure({codec:'avc1.64002a', width, height, bitrate:6e6, framerate:fps});
+  const sound = new AudioEncoder({output:(c, m) => muxer.addAudioChunk(c, m), error:e => failed = e});
+  sound.configure({codec:aac ? 'mp4a.40.2' : 'opus', sampleRate:opusRate, numberOfChannels:1, bitrate:128000});
+  let pcm = (await soundtrack(list, total)).getChannelData(0);
+  if (!aac) pcm = Float32Array.from({length:Math.floor(pcm.length * opusRate / rate)}, (_, i) => pcm[Math.floor(i * rate / opusRate)]);
+  for (let i = 0; i < pcm.length; i += 4096) {
+    const data = pcm.slice(i, i + 4096);
+    const chunk = new AudioData({format:'f32-planar', sampleRate:opusRate, numberOfFrames:data.length, numberOfChannels:1, timestamp:Math.round(i / opusRate * 1e6), data});
+    sound.encode(chunk); chunk.close();
+  }
+  let index = 0, start = 0;
+  for (let n = 0; n < total * fps; n++) {
+    const now = n / fps;
+    while (now >= start + list[index].secs - 1e-6) start += list[index++].secs;
+    draw(list[index], now - start);
+    const frame = new VideoFrame(cv, {timestamp:Math.round(now * 1e6), duration:Math.round(1e6 / fps)});
+    video.encode(frame, {keyFrame:n % 60 === 0}); frame.close();
+    while (video.encodeQueueSize > 8) await sleep(5);
+    if (failed) throw failed;
+    if (n % fps === 0) say(`Making video: ${Math.round(100 * now / total)}%`);
+  }
+  await video.flush(); await sound.flush(); muxer.finalize();
+  blob = new Blob([muxer.target.buffer], {type:'video/mp4'});
+  const player = document.createElement('video'); player.controls = true; player.src = URL.createObjectURL(blob);
+  $('out').replaceChildren(player);
+  save(blob, 'mychess64-puzzle.mp4');
   say('Video ready.');
 }
 async function makeGif() {
@@ -350,7 +393,7 @@ $('load').onclick = async () => {
   } catch (e) { puzzle = null; say(e.message); }
   lock(false);
 };
-$('video').onclick = action(makeVideo, 'Recording. Keep this tab open and visible.');
+$('video').onclick = action(makeVideo, 'Making video.');
 $('gif').onclick = action(makeGif, 'Building the GIF.');
 $('image').onclick = action(async () => {
   draw(frames()[0]);
