@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Puzzle Videos: Mate in 1, Mate in 2 and Tactics | MyChess64</title>
+<meta name="description" content="Short chess puzzle videos with solutions. Practise mate in 1, mate in 2, forks, pins and skewers with MyChess64.">
+<link rel="canonical" href="https://www.mychess64.com/videos.html">
+<meta property="og:title" content="Chess Puzzle Videos | MyChess64">
+<meta property="og:description" content="Can you solve it before the timer ends?">
+<style>
+:root{color-scheme:light dark;--bg:#f4f8ff;--ink:#0b1d36;--link:#0a5fd6}
+@media (prefers-color-scheme:dark){:root{--bg:#061130;--ink:#ffffff;--link:#ffb319}}
+body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+#list{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+iframe{width:100%;aspect-ratio:9/16;border:0}
+a{color:var(--link)}
+.logo{display:block;width:min(320px,100%);background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}
+</style></head><body>
+<a href="https://www.mychess64.com"><img class="logo" id="logo" alt="MyChess64"></a>
+<h1>Chess puzzle videos</h1>
+<p>Solve each position before the timer runs out. <a href="https://www.mychess64.com/tools/chess-gif-video-maker/">Make your own chess video</a>.</p>
+<p id="msg">Loading videos.</p>
+<div id="list"></div>
+<script>
+// Replace OWNER/REPO with your automation repository.
+const REPO = "https://raw.githubusercontent.com/OWNER/REPO/main/";
+logo.src = REPO + "assets/logo.png";
+fetch(REPO + "videos.json")
+.then(r => { if (!r.ok) throw new Error(); return r.json(); })
+.then(videos => {
+  msg.textContent = videos.length ? "" : "The first puzzle video is coming soon.";
+  for (const v of videos) {
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.id);
+    if (v.wide) f.style.aspectRatio = "16/9";
+    f.title = v.title; f.allowFullscreen = true; f.loading = "lazy";
+    const card = document.createElement("div"), h = document.createElement("h2");
+    h.textContent = v.title.replace(" #Shorts", ""); h.style.fontSize = "1rem";
+    card.append(f, h); list.append(card);
+  }
+  const ld = document.createElement("script"); ld.type = "application/ld+json";
+  ld.textContent = JSON.stringify(videos.filter(v => v.date).map(v => ({"@context":"https://schema.org","@type":"VideoObject",
+    name:v.title, description:v.title, uploadDate:v.date, thumbnailUrl:"https://i.ytimg.com/vi/"+v.id+"/hqdefault.jpg",
+    embedUrl:"https://www.youtube.com/embed/"+v.id})));
+  document.head.append(ld);
+})
+.catch(() => { msg.textContent = "Videos could not load. Please refresh the page."; });
+</script></body></html>
