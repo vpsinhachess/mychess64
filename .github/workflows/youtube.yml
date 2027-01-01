@@ -1,7 +1,7 @@
 name: YouTube puzzle Short
 on:
   push:
-    paths: ["inbox/**"]
+    paths: ["chess-videos/inbox/**"]
   workflow_dispatch:
     inputs:
       task:
@@ -51,6 +51,9 @@ concurrency: youtube
 jobs:
   run:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chess-videos
     env:
       TIMER: ${{ inputs.timer || vars.TIMER }}
       CHALLENGE: ${{ inputs.challenge || vars.CHALLENGE }}
@@ -96,7 +99,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: videos
-          path: out/
+          path: chess-videos/out/
           if-no-files-found: ignore
       - name: Save records
         if: always()
