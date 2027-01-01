@@ -1,47 +1,293 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Puzzle Videos: Mate in 1, Mate in 2 and Tactics | MyChess64</title>
-<meta name="description" content="Short chess puzzle videos with solutions. Practise mate in 1, mate in 2, forks, pins and skewers with MyChess64.">
+<title>Chess Puzzle Video Maker and Videos | MyChess64</title>
+<meta name="description" content="Make chess challenge videos, GIFs and images from a FEN, PGN, Lichess or Chess.com puzzle, and watch MyChess64 puzzle videos.">
 <link rel="canonical" href="https://www.mychess64.com/chess-videos/">
-<meta property="og:title" content="Chess Puzzle Videos | MyChess64">
-<meta property="og:description" content="Can you solve it before the timer ends?">
 <style>
-:root{color-scheme:light dark;--bg:#f4f8ff;--ink:#0b1d36;--link:#0a5fd6}
-@media (prefers-color-scheme:dark){:root{--bg:#061130;--ink:#ffffff;--link:#ffb319}}
-body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
-#list{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-iframe{width:100%;aspect-ratio:9/16;border:0}
-a{color:var(--link)}
-.logo{display:block;width:min(320px,100%);background:#fff;border-radius:12px;padding:8px;box-sizing:border-box}
-</style></head><body>
-<a href="https://www.mychess64.com"><img class="logo" id="logo" alt="MyChess64"></a>
-<h1>Chess puzzle videos</h1>
-<p>Solve each position before the timer runs out. <a href="https://www.mychess64.com/tools/chess-gif-video-maker/">Make your own chess video</a>.</p>
-<p id="msg">Loading videos.</p>
-<div id="list"></div>
+:root{color-scheme:light dark;--bg:#f4f8ff;--card:#fff;--ink:#0b1d36;--blue:#0a5fd6}
+@media (prefers-color-scheme:dark){:root{--bg:#061130;--card:#0d1c44;--ink:#fff;--blue:#ffb319}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:1100px;margin:auto}.cols{display:flex;flex-wrap:wrap;gap:16px}
+section{background:var(--card);padding:16px;border-radius:12px;flex:1;min-width:280px;margin-bottom:16px}
+label{display:block;margin-top:10px}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:8px;margin-top:4px}
+button{cursor:pointer;font-weight:700}canvas,video,#out img{max-width:100%;max-height:70vh;display:block;margin:auto}
+a{color:var(--blue)}.logo{width:280px;max-width:100%;background:#fff;border-radius:12px;padding:8px}
+iframe{width:100%;aspect-ratio:16/9;border:0}
+</style></head><body><main>
+<a href="https://www.mychess64.com"><img class="logo" src="assets/logo.png" alt="MyChess64"></a>
+<h1>Chess video studio</h1>
+<div class="cols">
+<section>
+<label>Puzzle from<select id="source"><option value="fen">Paste FEN</option><option value="pgn">PGN</option><option value="ld">Lichess daily</option><option value="lr">Lichess random</option><option value="cd">Chess.com daily</option><option value="cr">Chess.com random</option></select></label>
+<label>FEN<input id="fen" value="6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1"></label>
+<label>Solution moves (optional for mate in 1 or 2)<input id="moves" placeholder="Nf7#"></label>
+<label>PGN (paste or choose a file)<textarea id="pgn" rows="4"></textarea><input type="file" id="file" accept=".pgn"></label>
+<label>Countdown<select id="timer"><option>10</option><option>20</option><option>30</option></select></label>
+<label>Design<select id="design"><option>brand</option><option>light</option><option>classic</option><option>wood</option><option>midnight</option></select></label>
+<label>Size<select id="size"><option value="shorts">Shorts 9:16</option><option value="youtube">YouTube 16:9</option><option value="facebook">Facebook 4:5</option></select></label>
+<button id="load">1. Load puzzle</button>
+<button id="video">2. Make video</button>
+<button id="gif">Save GIF</button>
+<button id="image">Save image</button>
+<p id="status" role="status">Load a puzzle to start.</p>
+</section>
+<section><canvas id="cv" width="1080" height="1920"></canvas><div id="out"></div></section>
+</div>
+<section>
+<h2>Upload to YouTube</h2>
+<label>Google OAuth client ID (Web application type)<input id="cid" placeholder="...apps.googleusercontent.com"></label>
+<label>Title<input id="title" maxlength="100"></label>
+<label>Description<textarea id="desc" rows="4"></textarea></label>
+<label>Visibility<select id="privacy"><option>private</option><option>unlisted</option><option>public</option></select></label>
+<label>Made for kids<select id="kids"><option value="">No</option><option value="1">Yes</option></select></label>
+<button id="upload">3. Upload to YouTube</button>
+<p id="ustatus" role="status"></p>
+</section>
+<section><h2>Our puzzle videos</h2><p id="msg">Loading videos.</p><div id="list"></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-// Videos and logo are read from this folder of the website repository.
-const REPO = "https://raw.githubusercontent.com/vpsinhachess/mychess64/main/chess-videos/";
-logo.src = REPO + "assets/logo.png";
-fetch(REPO + "videos.json")
-.then(r => { if (!r.ok) throw new Error(); return r.json(); })
-.then(videos => {
-  msg.textContent = videos.length ? "" : "The first puzzle video is coming soon.";
-  for (const v of videos) {
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.id);
-    if (v.wide) f.style.aspectRatio = "16/9";
-    f.title = v.title; f.allowFullscreen = true; f.loading = "lazy";
-    const card = document.createElement("div"), h = document.createElement("h2");
-    h.textContent = v.title.replace(" #Shorts", ""); h.style.fontSize = "1rem";
-    card.append(f, h); list.append(card);
+const $ = id => document.getElementById(id);
+const T = {brand:['#0a1f55','#061130','#fff','#ffb319','#e8f1ff','#2f7ae5','#ffd34d'],
+ light:['#fff','#dce9ff','#0b1d36','#0a6cf0','#eef4ff','#6c9ad8','#ffc933'],
+ classic:['#14231d','#14231d','#fff','#f6e669','#eeeed2','#769656','#f6e669'],
+ wood:['#4a2c17','#24130a','#fff4e0','#ffc15e','#f0d9b5','#b58863','#f7e06e'],
+ midnight:['#050505','#1b1033','#fff','#00e5ff','#d9d4ee','#6d5aa8','#00e5ff']};
+const S = {shorts:{c:[1080,1920],b:[36,450],q:126,logo:[540,24,460],hook:[540,268],clock:[540,372,62],bar:[36,1490,1008],foot:[540,1580],site:[540,1700]},
+ youtube:{c:[1920,1080],b:[36,36],q:126,logo:[1482,50,620],hook:[1482,390],clock:[1482,570,100],bar:[1112,720,740],foot:[1482,830],site:[1482,990]},
+ facebook:{c:[1080,1350],b:[92,250],q:112,logo:[540,14,340],hook:[540,205],clock:[964,90,62],bar:[92,1166,896],foot:[540,1232],site:[540,1305]}};
+const G = {p:'\u265f',n:'\u265e',b:'\u265d',r:'\u265c',q:'\u265b',k:'\u265a'};
+const logo = new Image(); logo.src = 'assets/logo.png';
+const cv = $('cv'), ctx = cv.getContext('2d');
+let puzzle = null, blob = null, busy = false;
+const say = t => $('status').textContent = t;
+
+function text(s, x, y, px, colour, max) {
+  ctx.fillStyle = colour; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `bold ${px}px system-ui,sans-serif`; ctx.fillText(s, x, y, max);
+}
+function draw(f) {
+  const [top, bot, ink, acc, li, dk, mark] = T[$('design').value], L = S[$('size').value], [w, h] = L.c;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bot);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  if (logo.naturalWidth) {
+    const [cx, y, lw] = L.logo, lh = lw * logo.naturalHeight / logo.naturalWidth;
+    ctx.fillStyle = '#fff'; ctx.fillRect(cx - lw / 2 - 14, y, lw + 28, lh + 16);
+    ctx.drawImage(logo, cx - lw / 2, y + 8, lw, lh);
   }
-  const ld = document.createElement("script"); ld.type = "application/ld+json";
-  ld.textContent = JSON.stringify(videos.filter(v => v.date).map(v => ({"@context":"https://schema.org","@type":"VideoObject",
-    name:v.title, description:v.title, uploadDate:v.date, thumbnailUrl:"https://i.ytimg.com/vi/"+v.id+"/hqdefault.jpg",
-    embedUrl:"https://www.youtube.com/embed/"+v.id})));
-  document.head.append(ld);
-})
-.catch(() => { msg.textContent = "Videos could not load. Please refresh the page."; });
+  const max = $('size').value === 'youtube' ? 800 : 1000;
+  text(f.head, ...L.hook, 60, ink, max);
+  if (f.clock) {
+    const [x, y, r] = L.clock; ctx.strokeStyle = acc; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); text(f.clock, x, y, r, ink);
+  }
+  const board = new Chess(); board.load(f.fen);
+  const [x0, y0] = L.b, q = L.q;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const sq = 'abcdefgh'[puzzle.flip ? 7 - c : c] + (puzzle.flip ? r + 1 : 8 - r);
+    const x = x0 + c * q, y = y0 + r * q, p = board.get(sq);
+    ctx.fillStyle = f.last && (sq === f.last.from || sq === f.last.to) ? mark : (r + c) % 2 ? dk : li;
+    ctx.fillRect(x, y, q, q);
+    if (p) {
+      text('', 0, 0, q * .82, '#000'); ctx.lineWidth = 6; ctx.lineJoin = 'round';
+      ctx.strokeStyle = p.color === 'w' ? '#000' : '#fff'; ctx.fillStyle = p.color === 'w' ? '#fff' : '#000';
+      const ch = G[p.type] + '\ufe0e';
+      ctx.strokeText(ch, x + q / 2, y + q / 2); ctx.fillText(ch, x + q / 2, y + q / 2);
+    }
+  }
+  if (f.bar) { ctx.fillStyle = acc; ctx.fillRect(L.bar[0], L.bar[1], L.bar[2] * f.bar, 24); }
+  text(f.foot, ...L.foot, 56, acc, max);
+  text('mychess64.com', ...L.site, 40, ink);
+}
+function frames() {
+  const n = +$('timer').value, side = puzzle.flip ? 'Black' : 'White', list = [];
+  const b = new Chess(); b.load(puzzle.fen);
+  for (let i = n; i > 0; i--) list.push({head:`${n} second challenge: ${puzzle.goal}`, foot:`${side} to move`, fen:puzzle.fen, last:puzzle.last, clock:String(i), bar:i / n, secs:1});
+  for (const m of puzzle.moves) { b.move(m); list.push({head:'Solution', foot:m.san, fen:b.fen(), last:m, secs:2}); }
+  list.push({head:'Did you get it?', foot:puzzle.source || 'Comment your first move', fen:b.fen(), last:puzzle.moves.at(-1), secs:3});
+  return list;
+}
+
+function mate(b, n) {
+  for (const m of b.moves({verbose:true})) {
+    b.move(m);
+    let line = null;
+    if (b.in_checkmate()) line = [m.san];
+    else if (n > 1) for (const r of b.moves()) {
+      b.move(r); const rest = mate(b, n - 1); b.undo();
+      if (!rest) { line = null; break; }
+      line = line || [m.san, r, ...rest];
+    }
+    b.undo();
+    if (line) return line;
+  }
+  return null;
+}
+function make(fen, list, extra = {}) {
+  const b = new Chess();
+  if (!b.load(fen)) throw new Error('That FEN is not valid.');
+  const moves = list.map(s => {
+    const uci = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(s);
+    const m = b.move(uci ? {from:uci[1], to:uci[2], promotion:uci[3]} : s, {sloppy:true});
+    if (!m) throw new Error('Illegal move: ' + s);
+    return m;
+  });
+  if (!moves.length) throw new Error('No solution moves.');
+  const goal = b.in_checkmate() ? `Mate in ${Math.ceil(moves.length / 2)}` : 'Find the best move';
+  return {fen, moves, goal, flip:fen.split(' ')[1] === 'b', ...extra};
+}
+function parsePgn(s) {
+  const b = new Chess();
+  if (!b.load_pgn(s.replace(/\r/g, '').trim(), {sloppy:true}) || !b.history().length) throw new Error('Could not read that PGN.');
+  const all = b.history({verbose:true});
+  while (b.undo());
+  return {start:b.fen(), all};
+}
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('The puzzle site did not answer. Try again shortly.');
+  return r.json();
+}
+async function load() {
+  const src = $('source').value;
+  if (src === 'fen') {
+    const fen = $('fen').value.trim(), b = new Chess();
+    if (!b.load(fen)) throw new Error('That FEN is not valid.');
+    let list = $('moves').value.replace(/\d+\.+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!list.length) list = mate(b, 1) || mate(b, 2);
+    if (!list) throw new Error('No mate in 1 or 2 found. Type the solution moves.');
+    return make(fen, list);
+  }
+  if (src === 'pgn') {
+    const {start, all} = parsePgn($('pgn').value);
+    if (/\[FEN /.test($('pgn').value) && all.length <= 6) return make(start, all.map(m => m.san));
+    const b = new Chess(); b.load(start); all.forEach(m => b.move(m));
+    if (!b.in_checkmate()) throw new Error('A full game must end in checkmate.');
+    b.undo(); return make(b.fen(), [all.at(-1).san]);
+  }
+  if (src[0] === 'l') {
+    const d = await getJson('https://lichess.org/api/puzzle/' + (src === 'ld' ? 'daily' : 'next'));
+    const b = new Chess(), pre = d.game.pgn.split(' ').slice(0, d.puzzle.initialPly + 1);
+    let last; pre.forEach(s => last = b.move(s, {sloppy:true}));
+    return make(b.fen(), d.puzzle.solution, {last, source:'Puzzle: Lichess', link:'https://lichess.org/training/' + d.puzzle.id});
+  }
+  const d = await getJson('https://api.chess.com/pub/puzzle' + (src === 'cr' ? '/random' : ''));
+  const {start, all} = parsePgn(d.pgn);
+  return make(start, all.map(m => m.san), {source:'Puzzle: Chess.com', link:d.url});
+}
+
+function save(data, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(data); a.download = name; a.textContent = 'Download ' + name;
+  $('out').append(a); a.click();
+}
+function lock(on) { busy = on; document.querySelectorAll('button,select').forEach(e => e.disabled = on); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function makeVideo() {
+  const audio = new AudioContext(), dest = audio.createMediaStreamDestination();
+  const type = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const stream = new MediaStream([...cv.captureStream(30).getTracks(), ...dest.stream.getTracks()]);
+  const list = frames(), chunks = [];
+  draw(list[0]);
+  const rec = new MediaRecorder(stream, {mimeType:type, videoBitsPerSecond:6e6});
+  rec.ondataavailable = e => chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  rec.start();
+  for (const f of list) {
+    if (f.clock) {
+      const o = audio.createOscillator(); o.frequency.value = 1000; o.connect(dest);
+      o.start(); o.stop(audio.currentTime + .06);
+    }
+    // redraw often so the recorder keeps receiving frames
+    for (const end = performance.now() + f.secs * 1000; performance.now() < end; await sleep(100)) draw(f);
+  }
+  rec.stop(); await done; audio.close();
+  blob = new Blob(chunks, {type:type.split(';')[0]});
+  const v = document.createElement('video'); v.controls = true; v.src = URL.createObjectURL(blob);
+  $('out').replaceChildren(v);
+  save(blob, `mychess64-puzzle.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`);
+  say('Video ready.');
+}
+async function makeGif() {
+  const worker = await (await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js')).text();
+  const gif = new GIF({workers:2, quality:10, workerScript:URL.createObjectURL(new Blob([worker], {type:'text/javascript'}))});
+  const small = document.createElement('canvas'), c = small.getContext('2d');
+  for (const f of frames()) {
+    draw(f); small.width = cv.width / 2; small.height = cv.height / 2;
+    c.drawImage(cv, 0, 0, small.width, small.height);
+    gif.addFrame(c, {copy:true, delay:f.secs * 1000});
+  }
+  const data = await new Promise(r => { gif.on('finished', r); gif.render(); });
+  $('out').replaceChildren(); save(data, 'mychess64-puzzle.gif'); say('GIF ready.');
+}
+function action(fn, wait) {
+  return async () => {
+    if (busy) return;
+    if (!puzzle) return say('Load a puzzle first.');
+    lock(true); say(wait);
+    try { await fn(); } catch (e) { say(e.message); }
+    lock(false);
+  };
+}
+$('load').onclick = async () => {
+  lock(true); say('Loading puzzle.');
+  try {
+    puzzle = await load(); blob = null; $('out').replaceChildren();
+    draw(frames()[0]);
+    const side = puzzle.flip ? 'Black' : 'White';
+    $('title').value = `${$('timer').value} Second Chess Challenge: ${puzzle.goal}, ${side} to move`;
+    $('desc').value = `Comment your first move.\nMore chess: https://www.mychess64.com\n${puzzle.link ? 'Puzzle: ' + puzzle.link + '\n' : ''}#chess #chesspuzzle`;
+    say('Puzzle loaded: ' + puzzle.goal);
+  } catch (e) { puzzle = null; say(e.message); }
+  lock(false);
+};
+$('video').onclick = action(makeVideo, 'Recording. Keep this tab open and visible.');
+$('gif').onclick = action(makeGif, 'Building the GIF.');
+$('image').onclick = action(async () => {
+  draw(frames()[0]);
+  save(await new Promise(r => cv.toBlob(r)), 'mychess64-puzzle.png'); say('Image ready.');
+}, 'Saving image.');
+$('design').onchange = $('size').onchange = $('timer').onchange = () => puzzle && draw(frames()[0]);
+$('file').onchange = async e => { if (e.target.files[0]) { $('pgn').value = await e.target.files[0].text(); $('source').value = 'pgn'; } };
+
+try { $('cid').value = localStorage.getItem('mc64cid') || ''; } catch {}
+$('upload').onclick = () => {
+  const out = t => $('ustatus').textContent = t, id = $('cid').value.trim();
+  if (!blob) return out('Make a video first.');
+  if (!id || !window.google) return out(id ? 'Google sign-in did not load. Refresh the page.' : 'Enter your client ID.');
+  try { localStorage.setItem('mc64cid', id); } catch {}
+  google.accounts.oauth2.initTokenClient({client_id:id, scope:'https://www.googleapis.com/auth/youtube.upload',
+    callback: async token => {
+      if (!token.access_token) return out('Sign-in was not completed.');
+      out('Uploading.');
+      try {
+        const start = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+          method:'POST', headers:{Authorization:'Bearer ' + token.access_token, 'Content-Type':'application/json', 'X-Upload-Content-Type':blob.type},
+          body:JSON.stringify({snippet:{title:$('title').value || 'Chess puzzle', description:$('desc').value, categoryId:'20'},
+            status:{privacyStatus:$('privacy').value, selfDeclaredMadeForKids:!!$('kids').value}})});
+        if (!start.ok) throw new Error((await start.json()).error.message);
+        const res = await fetch(start.headers.get('Location'), {method:'PUT', body:blob});
+        const video = await res.json();
+        if (!res.ok) throw new Error(video.error.message);
+        const a = document.createElement('a'); a.href = `https://studio.youtube.com/video/${video.id}/edit`;
+        a.textContent = 'Uploaded. Open in YouTube Studio'; a.target = '_blank';
+        $('ustatus').replaceChildren(a);
+      } catch (e) { out('Upload failed: ' + e.message); }
+    }}).requestAccessToken();
+};
+
+fetch('https://raw.githubusercontent.com/vpsinhachess/mychess64/main/chess-videos/videos.json')
+.then(r => r.json()).then(videos => {
+  $('msg').textContent = videos.length ? '' : 'The first puzzle video is coming soon.';
+  for (const v of videos) {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id);
+    f.title = v.title; f.allowFullscreen = true; f.loading = 'lazy'; $('list').append(f);
+  }
+}).catch(() => $('msg').textContent = 'Videos could not load. Please refresh the page.');
 </script></body></html>
