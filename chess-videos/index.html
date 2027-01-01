@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Puzzle Videos: Mate in 1, Mate in 2 and Tactics | MyChess64</title>
 <meta name="description" content="Short chess puzzle videos with solutions. Practise mate in 1, mate in 2, forks, pins and skewers with MyChess64.">
-<link rel="canonical" href="https://www.mychess64.com/videos.html">
+<link rel="canonical" href="https://www.mychess64.com/chess-videos/">
 <meta property="og:title" content="Chess Puzzle Videos | MyChess64">
 <meta property="og:description" content="Can you solve it before the timer ends?">
 <style>
@@ -21,8 +21,8 @@ a{color:var(--link)}
 <p id="msg">Loading videos.</p>
 <div id="list"></div>
 <script>
-// Replace OWNER/REPO with your automation repository.
-const REPO = "https://raw.githubusercontent.com/OWNER/REPO/main/";
+// Videos and logo are read from this folder of the website repository.
+const REPO = "https://raw.githubusercontent.com/vpsinhachess/mychess64/main/chess-videos/";
 logo.src = REPO + "assets/logo.png";
 fetch(REPO + "videos.json")
 .then(r => { if (!r.ok) throw new Error(); return r.json(); })
